@@ -1,0 +1,114 @@
+{
+  "schema": "groundcase/findings/v1",
+  "produced_by": {"skill": "verification-gaps", "skill_version": "0.1.0", "model": "claude-opus-5-5"},
+  "scope": "The 21 drone_track requirements at commit 0957448 (test markers uncommitted), with the test run and the four imported drone-eval campaigns.",
+  "assumptions": [
+    "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner.",
+    "Imported campaign results in runs/eval predate the last two commits, so measured values may not reflect the current code."
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "SYS-06 fails in closed loop, and its only test cannot see that",
+      "severity": "high",
+      "category": "weak-verification",
+      "claim": "The only test linked to SYS-06 flies the separation law on perfect target estimates and accepts a closest approach of 28 m, so it passes while the closed-loop campaign shows the vision-steered pursuer inside 30 m for 5.5% of the time.",
+      "subjects": ["SYS-06"],
+      "evidence": [
+        {"type": "file", "ref": "tests/test_control.py:171-178", "note": "uses _fly(); asserts r.min() > min_distance - 2.0"},
+        {"type": "file", "ref": "tests/test_control.py:22-26", "note": "_fly feeds true state: 'tests the law, not the vision'"},
+        {"type": "gap", "ref": "FAILING:SYS-06"},
+        {"type": "evidence", "ref": "EV-20261219T061359Z-campaign-loop"}
+      ],
+      "recommendation": "Add a closed-loop separate test on vision with the requirement's 30 m threshold. Then either fix the guidance or revise SYS-06 with the owner. The oracle row (0%) suggests estimation, not the law, causes the violations.",
+      "challenge": {"status": "survived", "note": "Searched tests/ for 'separate': the only other uses are the closed-loop helper, and no closed-loop separate test exists."}
+    },
+    {
+      "id": "F-002",
+      "title": "EST-04's tests do not check the 2 s prediction against 3 m",
+      "severity": "high",
+      "category": "weak-verification",
+      "claim": "Neither test linked to EST-04 asserts a 3.0 m bound on the 2 s prediction across the line of sight: one only requires beating a stationary guess by 30%, and the other measures the current position estimate, not the prediction.",
+      "subjects": ["EST-04"],
+      "evidence": [
+        {"type": "file", "ref": "tests/test_estimate.py:162-175", "note": "asserts median(predicted) < 0.7 * median(moved)"},
+        {"type": "file", "ref": "tests/test_estimate.py:187-200", "note": "uses e.position, not e.path"},
+        {"type": "evidence", "ref": "EV-20261219T061357Z-campaign-estimate"}
+      ],
+      "recommendation": "Make the campaign criterion the primary verification (it does measure pred_2s_cross), re-run it under Groundcase, and change the second test to use the predicted path.",
+      "challenge": {"status": "revised", "note": "First claimed EST-04 was unverified; the estimate campaign criterion does measure the right quantity, so the finding is narrowed to the tests."}
+    },
+    {
+      "id": "F-003",
+      "title": "SYS-02 passes with 0.6 m margin on stale, imported evidence",
+      "severity": "high",
+      "category": "weak-verification",
+      "claim": "SYS-02's closest-approach criterion passes at 3.6 m against a 3.0 m limit, over 12 runs, on results written before the last two commits changed the detector and guidance; the margin is too thin to treat as verified without a fresh, larger campaign.",
+      "subjects": ["SYS-02"],
+      "evidence": [
+        {"type": "gap", "ref": "UNTRUSTED_PROVENANCE:SYS-02"},
+        {"type": "evidence", "ref": "EV-20261219T061359Z-campaign-loop"},
+        {"type": "file", "ref": "tests/test_control.py:222-231", "note": "single-seed closed-loop test asserts range_min > 4.0"}
+      ],
+      "recommendation": "Re-run `groundcase campaign run loop` with more seeds for approach, and report the minimum per seed so the margin's spread is visible.",
+      "challenge": {"status": "survived", "note": "Checked whether any test asserts the 3.0 m bound across seeds: none does; the single-seed test is stricter but covers one clip."}
+    },
+    {
+      "id": "F-004",
+      "title": "Range filtering makes EST-01 worse at close range",
+      "severity": "medium",
+      "category": "failing-evidence",
+      "claim": "EST-01 fails only in near-8m (10.35%), and there the filtered range error is larger than the raw error (8.7%); the same happens in figure8 (7.7% raw, 9.2% filtered), so the failure comes from the filter, not the range model.",
+      "subjects": ["EST-01"],
+      "evidence": [
+        {"type": "gap", "ref": "FAILING:EST-01"},
+        {"type": "evidence", "ref": "EV-20261219T061357Z-campaign-estimate", "note": "rows near-8m and figure8: range_raw vs range_filtered"},
+        {"type": "file", "ref": "src/drone_track/evaluate.py:29-30"}
+      ],
+      "recommendation": "Investigate filter behaviour when range changes quickly relative to its value; re-run the estimate campaign under Groundcase before acting, since the result is imported and stale.",
+      "challenge": {"status": "survived", "note": "Confirmed both rows in the recorded evidence; in the other eight scenarios filtering helps or is neutral."}
+    },
+    {
+      "id": "F-005",
+      "title": "DET-02 is tested only on an empty sky",
+      "severity": "medium",
+      "category": "weak-verification",
+      "claim": "The only test linked to DET-02 checks a sky with no target, but the measured false positives occur with a large, close target (near-8m), a condition the test never exercises.",
+      "subjects": ["DET-02"],
+      "evidence": [
+        {"type": "file", "ref": "tests/test_detect.py:21-22"},
+        {"type": "gap", "ref": "FAILING:DET-02"}
+      ],
+      "recommendation": "Add a test at near-8m that counts non-target detections, and decide with the owner whether 0.05 per frame is the right limit given that the tracker's search window ignores most of them.",
+      "challenge": {"status": "survived", "note": "test_two_small_objects_side_by_side checks merging, not false positives; no other detector test counts spurious detections."}
+    },
+    {
+      "id": "F-006",
+      "title": "The 6 m approach limit is a comment, not a check",
+      "severity": "high",
+      "category": "missing-verification",
+      "claim": "CTL-01 requires approach guidance to refuse hold distances below 6 m, but ApproachConfig accepts any value; the limit exists only as a comment, so nothing implements or tests the requirement.",
+      "subjects": ["CTL-01"],
+      "evidence": [
+        {"type": "file", "ref": "src/drone_track/control/guidance.py:263-264"},
+        {"type": "gap", "ref": "NO_TEST:CTL-01"}
+      ],
+      "recommendation": "Validate hold_distance in ApproachConfig (raise below 6.0) and link a test that asserts the refusal.",
+      "challenge": {"status": "survived", "note": "Searched src/ for hold_distance: it is read in Approach but never range-checked."}
+    },
+    {
+      "id": "F-007",
+      "title": "Simulator credibility is not connected to any hazard",
+      "severity": "medium",
+      "category": "derivation-gap",
+      "claim": "Every Simulation verification of a safety-related requirement depends on the simulator, yet SYS-07 mitigates no hazard and is not itself verified, so the trace rates the simulator's own evidence as not safety-related.",
+      "subjects": ["SYS-07", "SIM-01"],
+      "evidence": [
+        {"type": "gap", "ref": "NO_TEST:SYS-07"},
+        {"type": "file", "ref": "requirements/02_system.sdoc:118-131"}
+      ],
+      "recommendation": "Link SYS-07 to the hazards whose mitigations rely on simulation (HAZ-01, HAZ-02, HAZ-04), and verify it through SIM-01 plus a comparison against real or rendered footage.",
+      "challenge": {"status": "survived", "note": "Checked whether Groundcase propagates safety relevance through evidence dependencies: it does not, only through requirement links."}
+    }
+  ]
+}

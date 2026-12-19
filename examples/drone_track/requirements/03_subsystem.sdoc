@@ -1,0 +1,270 @@
+[DOCUMENT]
+TITLE: drone_track subsystem requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: groundcase.sgra
+
+[[SECTION]]
+TITLE: Detection
+
+[REQUIREMENT]
+UID: DET-01
+TIER: Subsystem
+VERIFICATION: Test, Simulation
+TITLE: Detection recall across target sizes
+STATEMENT: >>>
+The detector shall find the target in at least 99% of frames for every scenario of the evaluation suite, which spans apparent widths from 5 to 30 px, and for apparent widths from 14 to 200 px when the approximate size is known.
+<<<
+ACCEPTANCE: >>>
+detect / * / recall >= 0.99
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/detect/blob.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-01
+
+[REQUIREMENT]
+UID: DET-02
+TIER: Subsystem
+VERIFICATION: Test, Simulation
+TITLE: False detections
+STATEMENT: >>>
+The detector shall report no more than 0.05 false positives per frame, birds excluded, in any scenario of the evaluation suite.
+<<<
+ACCEPTANCE: >>>
+detect / * / fp_per_frame <= 0.05
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/detect/blob.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-05
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Tracking
+
+[REQUIREMENT]
+UID: TRK-01
+TIER: Subsystem
+VERIFICATION: Test, Simulation
+TITLE: Lock retention
+STATEMENT: >>>
+The tracker shall stay on the designated target in at least 99% of frames, with no lock swaps and no more than 1% of frames on a wrong object, in every scenario of the evaluation suite.
+<<<
+ACCEPTANCE: >>>
+track / * / on_target >= 0.99
+track / * / swaps == 0
+track / * / wrong <= 0.01
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/track/tracker.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-03
+- TYPE: Parent
+  VALUE: SYS-05
+
+[REQUIREMENT]
+UID: TRK-02
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Declare a lost target
+STATEMENT: >>>
+When the target is not detected, the tracker shall coast on its prediction with a growing search window and declare the track lost after 12 consecutive frames without a match.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/track/tracker.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-04
+
+[REQUIREMENT]
+UID: TRK-03
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Do not guess between equal candidates
+STATEMENT: >>>
+When two candidates fit the prediction equally well, the tracker shall hold its prediction and not commit to either until they separate.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/track/tracker.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-05
+
+[REQUIREMENT]
+UID: TRK-04
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Track without camera attitude
+STATEMENT: >>>
+When camera attitude is not supplied, the tracker shall estimate camera rotation from background optical flow and keep tracking.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/track/flow.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-01
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Estimation
+
+[REQUIREMENT]
+UID: EST-01
+TIER: Subsystem
+VERIFICATION: Test, Simulation
+TITLE: Range accuracy
+STATEMENT: >>>
+The filtered range estimate shall be within 10% (mean relative error) of the true range in every scenario of the estimation suite, which covers 8 to 80 m.
+<<<
+ACCEPTANCE: >>>
+estimate / * / range_filtered <= 0.10
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/estimate/range_model.py
+src/drone_track/estimate/filter.py
+<<<
+RATIONALE: >>>
+README: range from apparent size carries a ~9% error that depends on the target's viewing angle.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-01
+
+[REQUIREMENT]
+UID: EST-02
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Honest depth uncertainty
+STATEMENT: >>>
+The filter's reported depth uncertainty shall not understate the actual depth error when the range error is systematic rather than white.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/estimate/filter.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-05
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: EST-03
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Reject outlier measurements
+STATEMENT: >>>
+The filter shall reject a measurement inconsistent with its prediction instead of absorbing it into the state.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/estimate/filter.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-05
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: EST-04
+TIER: Subsystem
+VERIFICATION: Test, Simulation
+TITLE: Two-second prediction across the line of sight
+STATEMENT: >>>
+The predicted target position 2 s ahead shall be within 3.0 m of the true position across the line of sight, in every scenario of the estimation suite.
+<<<
+ACCEPTANCE: >>>
+estimate / * / pred_2s_cross <= 3.0
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/estimate/pipeline.py
+src/drone_track/estimate/filter.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-03
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Guidance and control
+
+[REQUIREMENT]
+UID: CTL-01
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Refuse unsafe approach hold distances
+STATEMENT: >>>
+Approach guidance shall refuse a configured hold distance below 6.0 m.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py::ApproachConfig
+<<<
+RATIONALE: >>>
+README: below a 6 m hold the target is lost in roughly half of clips. Today this limit exists only as a comment beside the default.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-02
+
+[REQUIREMENT]
+UID: CTL-02
+TIER: Subsystem
+VERIFICATION: Inspection
+TITLE: Pursuer outperforms the target
+STATEMENT: >>>
+Closed-loop operation shall use pursuer limits (speed and acceleration) above the fastest target the scenarios contain.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/loop.py::PURSUER_LIMITS
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-03
+
+[REQUIREMENT]
+UID: CTL-03
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Lead the camera aim
+STATEMENT: >>>
+The camera aim command shall lead the target's motion enough to cover the gimbal lag.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-03
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Simulation
+
+[REQUIREMENT]
+UID: SIM-01
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Exact and deterministic ground truth
+STATEMENT: >>>
+For a given configuration and seed, the simulator shall reproduce identical frames and ground truth, and target velocity and acceleration shall match finite differences of position.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/sim/simulator.py
+src/drone_track/sim/trajectories.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-07
+
+[[/SECTION]]

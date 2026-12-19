@@ -1,0 +1,37 @@
+# Groundcase case: the drone_track vision-only pursuit system.
+domain = "uas"
+
+[system]
+name = "drone_track"
+root = "../../../drone_track"      # the repository being assessed
+sources = ["src"]
+tests = ["tests"]
+
+[requirements]
+paths = ["requirements"]
+
+[verify]
+command = "/workspace/.venv/bin/pytest -q -p no:cacheprovider"
+timeout_minutes = 20
+
+# Campaigns write a two-level JSON result {row: {metric: value}} that ACCEPTANCE
+# criteria are checked against. {out} is the evidence folder for that run.
+[campaigns.detect]
+command = "/workspace/.venv/bin/drone-eval detect --out {out}"
+output = "detect.json"
+estimate_minutes = 3
+
+[campaigns.track]
+command = "/workspace/.venv/bin/drone-eval track --out {out}"
+output = "track.json"
+estimate_minutes = 3
+
+[campaigns.estimate]
+command = "/workspace/.venv/bin/drone-eval estimate --out {out}"
+output = "estimate.json"
+estimate_minutes = 4
+
+[campaigns.loop]
+command = "/workspace/.venv/bin/drone-eval loop --out {out}"
+output = "loop.json"
+estimate_minutes = 15

@@ -1,0 +1,58 @@
+# Domain pack: small uncrewed aircraft systems (sUAS).
+#
+# A pack holds domain knowledge that the core must not: hazard categories, the standards
+# a reviewer will ask about, and the dimensions scenarios should span. Skills read it;
+# the trace engine never does.
+#
+# References are pointers for a reviewer. Using them does NOT make a case compliant
+# with anything.
+
+name = "uas"
+title = "Small uncrewed aircraft systems"
+
+hazard_categories = [
+  "mid-air collision (with the tracked aircraft or a third party)",
+  "loss of control (flight on invalid state, actuator saturation)",
+  "flyaway / loss of containment (leaving the operational volume)",
+  "ground impact (people, property)",
+  "loss of link or of perception (degraded sensing, lost track)",
+  "wrong-target engagement (misidentification, distractors)",
+  "overconfident autonomy (estimate uncertainty misreported)",
+]
+
+[[references]]
+id = "SORA"
+title = "JARUS Specific Operations Risk Assessment (SORA 2.5), EASA AMC1 to Article 11 of Regulation (EU) 2019/947"
+use = "Ground and air risk classes and Operational Safety Objectives (OSOs). Map system hazards to the air-risk and ground-risk they contribute to."
+
+[[references]]
+id = "ASTM F3269"
+title = "Standard Practice for Methods to Safely Bound Behavior of Aircraft Systems Containing Complex Functions Using Run-Time Assurance"
+use = "Pattern for a simple, verifiable monitor (recovery control) around a complex function such as vision-based guidance."
+
+[[references]]
+id = "ASTM F3178"
+title = "Standard Practice for Operational Risk Assessment of Small Unmanned Aircraft Systems"
+use = "Operational risk assessment structure for sUAS."
+
+[[references]]
+id = "UL 4600"
+title = "Standard for Evaluation of Autonomous Products"
+use = "Safety-case structure for autonomy: claims, arguments, evidence, and the 'pitfalls' checklists. Domain-neutral."
+
+[[references]]
+id = "DO-330"
+title = "Software Tool Qualification Considerations"
+use = "When simulation results are evidence, the simulator's credibility needs its own argument."
+
+
+# Dimensions that scenario generation should span for perception-driven sUAS functions.
+[scenario_dimensions]
+range_m = "near (< 10), mid (10-50), far (> 50); include each boundary"
+relative_speed = "closing, opening, crossing; up to the target's maximum"
+target_manoeuvre = "straight, steady turn, aggressive (max accel), stop-and-go"
+background = "sky, cloud edge, ground clutter, horizon crossing, sun near target"
+distractors = "none, single bird, flock, second aircraft"
+ownship = "vibration level, attitude-estimate error, gimbal lag"
+environment = "wind, gusts, low light, haze"
+degradation = "dropped frames, latency, partial occlusion, temporary loss of view"

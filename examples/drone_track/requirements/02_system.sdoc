@@ -1,0 +1,131 @@
+[DOCUMENT]
+TITLE: drone_track system requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: groundcase.sgra
+
+[TEXT]
+STATEMENT: >>>
+System-level requirements. Thresholds are drafted from the figures the drone_track README reports, so that the example exercises real evidence; they are proposals for the system's owner to confirm, not agreed values.
+<<<
+
+[REQUIREMENT]
+UID: SYS-01
+TIER: System
+VERIFICATION: Test, Inspection
+TITLE: Camera-only target state
+STATEMENT: >>>
+The system shall estimate the target's 3D position and velocity from the onboard camera image and the pursuer's own pose only, without any data transmitted by the target.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/estimate/pipeline.py
+<<<
+
+[REQUIREMENT]
+UID: SYS-02
+TIER: System
+VERIFICATION: Test, Simulation
+TITLE: Minimum distance while approaching
+STATEMENT: >>>
+In approach mode, flying on its own estimates, the pursuer shall not come closer than 3.0 m to the target.
+<<<
+ACCEPTANCE: >>>
+loop / approach (vision) / range_min >= 3.0
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+src/drone_track/control/loop.py
+<<<
+RATIONALE: >>>
+README: the closest approach on vision across 12 runs was 3.6 m, against 6.3 m on the true state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-01
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-03
+TIER: System
+VERIFICATION: Test, Simulation
+TITLE: Keep the target in view
+STATEMENT: >>>
+In every guidance mode, flying on its own estimates, the system shall keep the target inside the camera image in at least 99% of frames, and shall never lose it for one second or longer, across the closed-loop evaluation scenarios.
+<<<
+ACCEPTANCE: >>>
+loop / * (vision) / in_view >= 0.99
+loop / * (vision) / held >= 1.0
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-02
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-04
+TIER: System
+VERIFICATION: Test
+TITLE: Give up authority without a valid estimate
+STATEMENT: >>>
+When no valid target estimate is available, or its uncertainty grows, guidance shall reduce its commanded acceleration towards zero and keep the camera aimed where the target was last seen.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-02
+  ROLE: Mitigates
+- TYPE: Parent
+  VALUE: HAZ-05
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-05
+TIER: System
+VERIFICATION: Test
+TITLE: Keep the designated target among distractors
+STATEMENT: >>>
+The system shall keep tracking the designated target when bird-like distractors cross or pass near it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-03
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-06
+TIER: System
+VERIFICATION: Test, Simulation
+TITLE: Separation from an intruder
+STATEMENT: >>>
+In separation mode the system shall keep an intruder beyond the 30 m minimum distance for at least 99% of the time after the first 5 s.
+<<<
+ACCEPTANCE: >>>
+loop / separate (vision) / too_close <= 0.01
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-04
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-07
+TIER: System
+VERIFICATION: Test
+TITLE: Credible simulation evidence
+STATEMENT: >>>
+The simulator whose results are used as verification evidence shall produce exact, self-consistent and deterministic ground truth for a given configuration and seed.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/sim
+<<<
+RATIONALE: >>>
+Every Simulation verification in this case depends on the simulator. If its ground truth is wrong, all of that evidence is wrong with it (compare tool qualification in DO-330).
+<<<

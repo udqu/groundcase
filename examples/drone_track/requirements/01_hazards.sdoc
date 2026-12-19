@@ -1,0 +1,53 @@
+[DOCUMENT]
+TITLE: drone_track hazards
+
+[GRAMMAR]
+IMPORT_FROM_FILE: groundcase.sgra
+
+[TEXT]
+STATEMENT: >>>
+Hazards of a small UAS that pursues another aircraft using only its own camera. This is an illustrative starting list, drafted from the drone_track README and code for the Groundcase example. A real hazard analysis needs the operating concept (where, near whom, at what energy) and its owner's review.
+<<<
+
+[HAZARD]
+UID: HAZ-01
+TITLE: Collision with the target
+STATEMENT: >>>
+The pursuer flies into the aircraft it is following or approaching.
+<<<
+SEVERITY: Catastrophic
+RATIONALE: >>>
+Both aircraft carry kinetic energy and spinning rotors; at 4 to 10 m/s a contact can bring both down.
+<<<
+
+[HAZARD]
+UID: HAZ-02
+TITLE: Flight on a lost or invalid estimate
+STATEMENT: >>>
+The pursuer keeps manoeuvring on a target estimate that no longer reflects the target, after losing it from view or after the filter diverges.
+<<<
+SEVERITY: Hazardous
+
+[HAZARD]
+UID: HAZ-03
+TITLE: Pursuit of the wrong object
+STATEMENT: >>>
+The tracker locks onto a distractor (a bird or another object) and the pursuer follows it.
+<<<
+SEVERITY: Hazardous
+
+[HAZARD]
+UID: HAZ-04
+TITLE: Loss of separation from an intruder
+STATEMENT: >>>
+In separation mode an approaching aircraft comes closer than the minimum distance.
+<<<
+SEVERITY: Hazardous
+
+[HAZARD]
+UID: HAZ-05
+TITLE: Overconfident state estimate
+STATEMENT: >>>
+The filter reports more certainty than it has, so guidance applies full authority to a wrong state.
+<<<
+SEVERITY: Major

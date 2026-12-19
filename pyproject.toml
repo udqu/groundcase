@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "groundcase"
+version = "0.1.0"
+description = "Requirements-to-evidence traceability and agent skills for engineering autonomous systems"
+requires-python = ">=3.11"
+dependencies = ["strictdoc>=0.33", "jsonschema>=4"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+groundcase = "groundcase.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+groundcase = ["schemas/*.json", "grammar/*.sgra"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

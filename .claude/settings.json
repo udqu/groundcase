@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Write(**/decisions/**)",
+      "Edit(**/decisions/**)",
+      "Bash(groundcase decide:*)"
+    ]
+  }
+}

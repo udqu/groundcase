@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "groundcase/findings/v1",
+  "title": "Findings from an agent skill",
+  "description": "What a skill claims, and the artefacts each claim rests on. Every citation is resolved by `groundcase findings validate`; a finding that cites nothing checkable is rejected.",
+  "type": "object",
+  "required": ["schema", "produced_by", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "groundcase/findings/v1"},
+    "produced_by": {
+      "type": "object",
+      "required": ["skill", "skill_version", "model"],
+      "properties": {
+        "skill": {"type": "string"},
+        "skill_version": {"type": "string"},
+        "model": {"type": "string", "description": "The exact model ID that produced the findings"}
+      }
+    },
+    "scope": {"type": "string", "description": "What was examined, in one sentence"},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "title", "severity", "category", "claim", "subjects", "evidence", "challenge"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^F-[0-9]{3,}$"},
+        "title": {"type": "string", "maxLength": 120},
+        "severity": {"enum": ["high", "medium", "low", "info"]},
+        "category": {"enum": ["ambiguity", "untestable", "missing-condition", "missing-requirement",
+                              "derivation-gap", "unmitigated-hazard", "weak-verification",
+                              "missing-verification", "failing-evidence", "stale-evidence",
+                              "provenance", "scope", "inconsistency", "other"]},
+        "claim": {"type": "string", "description": "The finding, stated so that it could be shown false"},
+        "subjects": {"type": "array", "items": {"type": "string"},
+                     "description": "Requirement or hazard IDs the finding is about (may be empty for missing-requirement)"},
+        "evidence": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["type", "ref"], "additionalProperties": false,
+            "properties": {
+              "type": {"enum": ["item", "file", "test", "evidence", "gap"]},
+              "ref": {"type": "string",
+                      "description": "item: an ID. file: path[:line[-line]] relative to the system root or case dir. test: a test node ID. evidence: an EV- ID. gap: a gap ID from `groundcase trace`."},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "recommendation": {"type": "string"},
+        "challenge": {
+          "type": "object", "required": ["status", "note"], "additionalProperties": false,
+          "description": "Result of the red-team pass that tried to disprove this finding",
+          "properties": {
+            "status": {"enum": ["survived", "revised"]},
+            "note": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

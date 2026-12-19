@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "groundcase/evidence/v1",
+  "title": "Evidence record",
+  "description": "One execution (or import) of a verification activity, pinned to the exact system state it ran against.",
+  "type": "object",
+  "required": ["schema", "id", "kind", "created", "provenance", "system", "environment",
+               "requirements_fingerprint", "raw", "results"],
+  "properties": {
+    "schema": {"const": "groundcase/evidence/v1"},
+    "id": {"type": "string", "pattern": "^EV-[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9_-]+$"},
+    "kind": {"enum": ["test-run", "campaign"]},
+    "campaign": {"type": ["string", "null"]},
+    "created": {"type": "string", "format": "date-time"},
+    "provenance": {"enum": ["executed", "imported"],
+                   "description": "executed: produced by Groundcase, system state known. imported: produced elsewhere, producing commit unknown."},
+    "produced_at": {"type": "string", "description": "imported only: modification time of the source file"},
+    "imported_from": {"type": "string"},
+    "note": {"type": ["string", "null"]},
+    "system": {
+      "type": "object",
+      "required": ["name", "commit", "dirty_paths"],
+      "properties": {
+        "name": {"type": "string"},
+        "commit": {"type": ["string", "null"]},
+        "dirty_paths": {"type": "array", "items": {"type": "string"}},
+        "dirty_sha256": {"type": "object", "additionalProperties": {"type": ["string", "null"]},
+                         "description": "content hash of each uncommitted file when the evidence was produced"},
+        "vcs": {"type": ["string", "null"]},
+        "head_at_import": {"type": ["string", "null"]}
+      }
+    },
+    "command": {"type": ["string", "null"]},
+    "exit_code": {"type": ["integer", "null"]},
+    "duration_s": {"type": ["number", "null"]},
+    "environment": {"type": "object", "required": ["groundcase"]},
+    "requirements_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "raw": {
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "sha256"],
+                "properties": {"path": {"type": "string"}, "sha256": {"type": "string"}}}
+    },
+    "results": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "campaign"}}},
+     "then": {"required": ["campaign"], "properties": {"campaign": {"type": "string"}}}},
+    {"if": {"properties": {"provenance": {"const": "imported"}}},
+     "then": {"required": ["produced_at"]}}
+  ]
+}
