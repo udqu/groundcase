@@ -167,6 +167,10 @@ version control, ideally with signed commits.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
 - Second domain pack (automotive: ISO 26262, ISO 21448, UL 4600) to prove the core is domain-neutral.
 
+## Licence
+
+Apache License 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Development
 
 ```bash
