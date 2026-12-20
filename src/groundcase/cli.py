@@ -148,6 +148,18 @@ def cmd_check(a) -> int:
     return 1 if problems else 0
 
 
+def cmd_safety_case(a) -> int:
+    from .safetycase import markdown as sc_markdown
+    case, tr = _trace(a)
+    text = sc_markdown(tr)
+    if a.out:
+        Path(a.out).write_text(text)
+        print(f"wrote {a.out}")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_grammar(a) -> int:
     dest = Path(a.dir) / GRAMMAR_FILE.name
     shutil.copy(GRAMMAR_FILE, dest)
@@ -207,6 +219,10 @@ def parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("check", help="verify integrity of evidence, assessments, decisions")
     s.set_defaults(fn=cmd_check)
+
+    s = sub.add_parser("safety-case", help="render hazards -> requirements -> evidence as a diagram")
+    s.add_argument("--out", help="write Markdown (with a Mermaid diagram) to this file")
+    s.set_defaults(fn=cmd_safety_case)
 
     s = sub.add_parser("grammar", help="copy the Groundcase StrictDoc grammar into a folder")
     s.add_argument("dir")

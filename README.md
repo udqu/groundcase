@@ -48,6 +48,7 @@ groundcase verify                  # run the system's tests, record evidence (~5
 groundcase campaign run loop       # run a simulation campaign, record evidence (~15 min)
 groundcase campaign import detect ../../../drone_track/runs/eval/detect.json   # bring in existing results
 groundcase trace --fail-on high    # CI gate: exit 1 on any high-severity gap
+groundcase safety-case --out safety-case.md   # hazards -> requirements -> evidence diagram
 groundcase assess --findings findings/*.json --assume "..."  # freeze a reproducible assessment
 groundcase check                   # integrity of evidence, assessments and decisions
 groundcase decide AS-...           # a human records a decision (interactive only)
@@ -130,6 +131,13 @@ rows is an error, never a pass.
 
 Severity rises to **high** when the requirement traces to a hazard.
 
+### Safety-case view
+
+`groundcase safety-case` renders the safety-relevant part of the trace as a GSN-style
+argument in Mermaid (GitHub draws it inline): hazards, the requirements that mitigate them,
+derived requirements, and their evidence, each coloured by its computed status. See the
+[drone_track safety case](examples/drone_track/safety-case.md).
+
 ### Skills
 
 | Skill | Finds |
@@ -163,7 +171,6 @@ version control, ideally with signed commits.
 - Simulation evidence for the remaining drone_track requirements; Blender-rendered clips as a second campaign.
 - More requirement adapters: ReqIF import (DOORS, Polarion), Doorstop, plain YAML.
 - More test adapters: ctest/gtest and ROS 2 `launch_testing` through JUnit XML.
-- Safety-case view: render hazards → requirements → evidence as a GSN-style argument.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
 - Second domain pack (automotive: ISO 26262, ISO 21448, UL 4600) to prove the core is domain-neutral.
 

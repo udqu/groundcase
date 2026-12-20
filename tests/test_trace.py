@@ -204,3 +204,14 @@ def test_uncommitted_evidence_goes_stale_once_that_file_changes_again(mini):
     evidence.run_tests(mini)
     f.write_text("def brake(x):\n    return min(x, 0.5)\n")
     assert "STALE_EVIDENCE" in gap_codes(build(mini), "REQ-2")
+
+
+def test_safety_case_view_shows_hazards_requirements_and_status(mini):
+    from groundcase.safetycase import markdown as sc
+    evidence.run_tests(mini)
+    md = sc(build(mini))
+    assert "```mermaid" in md
+    assert "HAZ_1 --> REQ_1" in md and "REQ_1 --> REQ_2" in md
+    assert "HAZ_2{{" in md and ":::unmitigated" in md
+    assert "REQ_2[" in md and ":::verified" in md
+    assert "REQ_3[" not in md                       # not safety-related: not in the argument
