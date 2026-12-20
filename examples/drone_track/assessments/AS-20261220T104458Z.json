@@ -1,0 +1,468 @@
+{
+  "schema": "groundcase/assessment/v1",
+  "id": "AS-20261220T104458Z",
+  "title": "drone_track: assessment on executed evidence",
+  "created": "2026-12-20T10:44:58+00:00",
+  "groundcase": "0.1.0",
+  "disclaimer": "This assessment collects evidence and gaps for human review. It is not a certification, a safety approval or a release authorisation.",
+  "system": {
+    "name": "drone_track",
+    "commit": "4b105b5e93137265164a54e0ed43fa080f41844d",
+    "dirty_paths": []
+  },
+  "requirements_fingerprint": "4b99ddd37dbd0b9cb01171595172e311c2327cae207dba43e4365e4bc8b075ab",
+  "evidence_used": [
+    {
+      "id": "EV-20261220T104126Z-tests",
+      "sha256": "ecbb5268d64d8d365be2589ebcd630b4cfdf8b0c2872e7aa9ff54beed4108c96"
+    },
+    {
+      "id": "EV-20261220T101953Z-campaign-detect",
+      "sha256": "8f1ab967a3af5f7045ce977ea32441c0b1b6130f925e7dd9d9085d17b51075d3"
+    },
+    {
+      "id": "EV-20261220T102246Z-campaign-track",
+      "sha256": "49e6e84d3ef62b1bfe36f2f200fb9ec3a41b85f87826a88a489feee2a754d671"
+    },
+    {
+      "id": "EV-20261220T102509Z-campaign-estimate",
+      "sha256": "c14aa22bf7710ed6fd3a75194e6a19d2b26efd0ffb564d9719771efe587272b0"
+    },
+    {
+      "id": "EV-20261220T102734Z-campaign-loop",
+      "sha256": "4a70fb0ac33e88da31f8dc588665c21e6e2602747cb58a7366ae62f0c79ce6c1"
+    }
+  ],
+  "assumptions": [
+    "Requirement thresholds are drafts from README figures, not owner-agreed values."
+  ],
+  "summary": {
+    "requirements": 21,
+    "hazards": 5,
+    "by_status": {
+      "verified": 15,
+      "failing": 3,
+      "unverified": 2,
+      "manual": 1
+    },
+    "gaps_by_severity": {
+      "high": 4,
+      "medium": 1,
+      "low": 0,
+      "info": 2
+    },
+    "tests": 60,
+    "tests_linked": 28
+  },
+  "statuses": [
+    {
+      "uid": "SYS-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Inspection": "manual"
+      }
+    },
+    {
+      "uid": "SYS-02",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "SYS-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "SYS-04",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "SYS-05",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "SYS-06",
+      "status": "failing",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "fail"
+      }
+    },
+    {
+      "uid": "SYS-07",
+      "status": "unverified",
+      "methods": {
+        "Test": "missing"
+      }
+    },
+    {
+      "uid": "DET-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "DET-02",
+      "status": "failing",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "fail"
+      }
+    },
+    {
+      "uid": "TRK-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "TRK-02",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "TRK-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "TRK-04",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "EST-01",
+      "status": "failing",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "fail"
+      }
+    },
+    {
+      "uid": "EST-02",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "EST-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "EST-04",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "CTL-01",
+      "status": "unverified",
+      "methods": {
+        "Test": "missing"
+      }
+    },
+    {
+      "uid": "CTL-02",
+      "status": "manual",
+      "methods": {
+        "Inspection": "manual"
+      }
+    },
+    {
+      "uid": "CTL-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "SIM-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "id": "FAILING:DET-02",
+      "severity": "high",
+      "message": "'detect / * / fp_per_frame <= 0.05': 1/10 rows fail fp_per_frame <= 0.05 (near-8m: 0.09667)"
+    },
+    {
+      "id": "FAILING:EST-01",
+      "severity": "high",
+      "message": "'estimate / * / range_filtered <= 0.10': 1/10 rows fail range_filtered <= 0.1 (near-8m: 0.1035)"
+    },
+    {
+      "id": "FAILING:SYS-06",
+      "severity": "high",
+      "message": "'loop / separate (vision) / too_close <= 0.01': 1/1 rows fail too_close <= 0.01 (separate (vision): 0.05512)"
+    },
+    {
+      "id": "NO_TEST:CTL-01",
+      "severity": "high",
+      "message": "VERIFICATION lists Test but no test is linked"
+    },
+    {
+      "id": "NO_TEST:SYS-07",
+      "severity": "medium",
+      "message": "VERIFICATION lists Test but no test is linked"
+    },
+    {
+      "id": "MANUAL_EVIDENCE_REQUIRED:CTL-02",
+      "severity": "info",
+      "message": "Inspection cannot be checked automatically; it needs a recorded, human-reviewed analysis or inspection"
+    },
+    {
+      "id": "MANUAL_EVIDENCE_REQUIRED:SYS-01",
+      "severity": "info",
+      "message": "Inspection cannot be checked automatically; it needs a recorded, human-reviewed analysis or inspection"
+    }
+  ],
+  "findings": [
+    {
+      "file": "findings/verification-gaps-2026-12-20.json",
+      "sha256": "f3ffa47befdb877c5f40bc7a36a1777b4e1548da20039f50e49d3f8e904976b5",
+      "schema": "groundcase/findings/v1",
+      "produced_by": {
+        "skill": "verification-gaps",
+        "skill_version": "0.1.0",
+        "model": "claude-opus-5-5"
+      },
+      "scope": "The 21 drone_track requirements at commit 4b105b5 (clean tree), with test run EV-20261220T104126Z-tests and four campaigns executed under Groundcase.",
+      "assumptions": [
+        "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner."
+      ],
+      "findings": [
+        {
+          "id": "F-001",
+          "title": "SYS-06 fails in closed loop, and its only test cannot see that",
+          "severity": "high",
+          "category": "weak-verification",
+          "claim": "The only test linked to SYS-06 flies the separation law on perfect target estimates and accepts a closest approach of 28 m, so it passes while the closed-loop campaign shows the vision-steered pursuer inside 30 m for 5.5% of the time.",
+          "subjects": [
+            "SYS-06"
+          ],
+          "evidence": [
+            {
+              "type": "file",
+              "ref": "tests/test_control.py:171-178",
+              "note": "uses _fly(); asserts r.min() > min_distance - 2.0"
+            },
+            {
+              "type": "file",
+              "ref": "tests/test_control.py:22-26",
+              "note": "_fly feeds true state: 'tests the law, not the vision'"
+            },
+            {
+              "type": "gap",
+              "ref": "FAILING:SYS-06"
+            },
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T102734Z-campaign-loop"
+            }
+          ],
+          "recommendation": "Add a closed-loop separate test on vision with the requirement's 30 m threshold. Then either fix the guidance or revise SYS-06 with the owner. The oracle row (0%) suggests estimation, not the law, causes the violations.",
+          "challenge": {
+            "status": "survived",
+            "note": "Searched tests/ for 'separate': the only other uses are the closed-loop helper, and no closed-loop separate test exists."
+          }
+        },
+        {
+          "id": "F-002",
+          "title": "EST-04's tests do not check the 2 s prediction against 3 m",
+          "severity": "high",
+          "category": "weak-verification",
+          "claim": "Neither test linked to EST-04 asserts a 3.0 m bound on the 2 s prediction across the line of sight: one only requires beating a stationary guess by 30%, and the other measures the current position estimate, not the prediction.",
+          "subjects": [
+            "EST-04"
+          ],
+          "evidence": [
+            {
+              "type": "file",
+              "ref": "tests/test_estimate.py:162-175",
+              "note": "asserts median(predicted) < 0.7 * median(moved)"
+            },
+            {
+              "type": "file",
+              "ref": "tests/test_estimate.py:187-200",
+              "note": "uses e.position, not e.path"
+            },
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T102509Z-campaign-estimate"
+            }
+          ],
+          "recommendation": "Treat the campaign criterion (now passing on executed evidence) as the primary verification, and change the second test to check the predicted path, not the current position.",
+          "challenge": {
+            "status": "revised",
+            "note": "First claimed EST-04 was unverified; the estimate campaign criterion does measure the right quantity, so the finding is narrowed to the tests."
+          }
+        },
+        {
+          "id": "F-003",
+          "title": "SYS-02 passes with only 0.6 m margin",
+          "severity": "high",
+          "category": "weak-verification",
+          "claim": "SYS-02's closest-approach criterion passes at 3.6 m against a 3.0 m limit, the minimum over 12 runs (4 scenarios x 3 seeds); with the true-state bound at 6.3 m, estimation error consumes most of the margin, and 12 runs are too few to show the limit holds.",
+          "subjects": [
+            "SYS-02"
+          ],
+          "evidence": [
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T102734Z-campaign-loop"
+            },
+            {
+              "type": "file",
+              "ref": "tests/test_control.py:222-231",
+              "note": "single-seed closed-loop test asserts range_min > 4.0"
+            }
+          ],
+          "recommendation": "Run the approach mode over more seeds and report the per-run minimum distribution, not only the overall minimum.",
+          "challenge": {
+            "status": "revised",
+            "note": "Re-run under Groundcase reproduced 3.601 m exactly, so the earlier provenance concern is resolved; the margin concern stands."
+          }
+        },
+        {
+          "id": "F-004",
+          "title": "Range filtering makes EST-01 worse at close range",
+          "severity": "medium",
+          "category": "failing-evidence",
+          "claim": "EST-01 fails only in near-8m (10.35%), and there the filtered range error is larger than the raw error (8.7%); the same happens in figure8 (7.7% raw, 9.2% filtered), so the failure comes from the filter, not the range model.",
+          "subjects": [
+            "EST-01"
+          ],
+          "evidence": [
+            {
+              "type": "gap",
+              "ref": "FAILING:EST-01"
+            },
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T102509Z-campaign-estimate",
+              "note": "rows near-8m and figure8: range_raw vs range_filtered"
+            },
+            {
+              "type": "file",
+              "ref": "src/drone_track/evaluate.py:29-30"
+            }
+          ],
+          "recommendation": "Investigate filter behaviour when range changes quickly relative to its value (close range, tight turns).",
+          "challenge": {
+            "status": "survived",
+            "note": "Confirmed both rows in the recorded evidence; in the other eight scenarios filtering helps or is neutral. Values reproduced exactly in the executed campaign."
+          }
+        },
+        {
+          "id": "F-005",
+          "title": "DET-02 is tested only on an empty sky",
+          "severity": "medium",
+          "category": "weak-verification",
+          "claim": "The only test linked to DET-02 checks a sky with no target, but the measured false positives occur with a large, close target (near-8m), a condition the test never exercises.",
+          "subjects": [
+            "DET-02"
+          ],
+          "evidence": [
+            {
+              "type": "file",
+              "ref": "tests/test_detect.py:21-22"
+            },
+            {
+              "type": "gap",
+              "ref": "FAILING:DET-02"
+            }
+          ],
+          "recommendation": "Add a test at near-8m that counts non-target detections, and decide with the owner whether 0.05 per frame is the right limit given that the tracker's search window ignores most of them.",
+          "challenge": {
+            "status": "survived",
+            "note": "test_two_small_objects_side_by_side checks merging, not false positives; no other detector test counts spurious detections."
+          }
+        },
+        {
+          "id": "F-006",
+          "title": "The 6 m approach limit is a comment, not a check",
+          "severity": "high",
+          "category": "missing-verification",
+          "claim": "CTL-01 requires approach guidance to refuse hold distances below 6 m, but ApproachConfig accepts any value; the limit exists only as a comment, so nothing implements or tests the requirement.",
+          "subjects": [
+            "CTL-01"
+          ],
+          "evidence": [
+            {
+              "type": "file",
+              "ref": "src/drone_track/control/guidance.py:263-264"
+            },
+            {
+              "type": "gap",
+              "ref": "NO_TEST:CTL-01"
+            }
+          ],
+          "recommendation": "Validate hold_distance in ApproachConfig (raise below 6.0) and link a test that asserts the refusal.",
+          "challenge": {
+            "status": "survived",
+            "note": "Searched src/ for hold_distance: it is read in Approach but never range-checked."
+          }
+        },
+        {
+          "id": "F-007",
+          "title": "Simulator credibility is not connected to any hazard",
+          "severity": "medium",
+          "category": "derivation-gap",
+          "claim": "Every Simulation verification of a safety-related requirement depends on the simulator, yet SYS-07 mitigates no hazard and is not itself verified, so the trace rates the simulator's own evidence as not safety-related.",
+          "subjects": [
+            "SYS-07",
+            "SIM-01"
+          ],
+          "evidence": [
+            {
+              "type": "gap",
+              "ref": "NO_TEST:SYS-07"
+            },
+            {
+              "type": "file",
+              "ref": "requirements/02_system.sdoc:118-131"
+            }
+          ],
+          "recommendation": "Link SYS-07 to the hazards whose mitigations rely on simulation (HAZ-01, HAZ-02, HAZ-04), and verify it through SIM-01 plus a comparison against real or rendered footage.",
+          "challenge": {
+            "status": "survived",
+            "note": "Checked whether Groundcase propagates safety relevance through evidence dependencies: it does not, only through requirement links."
+          }
+        }
+      ]
+    }
+  ]
+}
