@@ -1,0 +1,429 @@
+{
+  "schema": "groundcase/assessment/v1",
+  "id": "AS-20261220T122120Z",
+  "title": "drone_track: assessment after CTL-01 and SYS-06 fixes",
+  "created": "2026-12-20T12:21:20+00:00",
+  "groundcase": "0.1.0",
+  "disclaimer": "This assessment collects evidence and gaps for human review. It is not a certification, a safety approval or a release authorisation.",
+  "system": {
+    "name": "drone_track",
+    "commit": "f02137590df50303af1d08b164774a9318fb3477",
+    "dirty_paths": []
+  },
+  "requirements_fingerprint": "4b99ddd37dbd0b9cb01171595172e311c2327cae207dba43e4365e4bc8b075ab",
+  "evidence_used": [
+    {
+      "id": "EV-20261220T121339Z-tests",
+      "sha256": "aded65ef4f8bbca61945ecb61ebc596dd9a090e58f867fdc73bcf22aaf334c7d"
+    },
+    {
+      "id": "EV-20261220T114655Z-campaign-detect",
+      "sha256": "16bd92a6596f6c2551386635f44c570ceaf35a909f6e426670337c06f66b9202"
+    },
+    {
+      "id": "EV-20261220T115005Z-campaign-track",
+      "sha256": "3c28045c1faea0cbebbcb808721b3aadf26a2e720cd79ce07135b91db1027bd7"
+    },
+    {
+      "id": "EV-20261220T115253Z-campaign-estimate",
+      "sha256": "6ba0fa225651bbbe1c2f88de94e1058391ed8c75f740f0b4de53faa82c5b328b"
+    },
+    {
+      "id": "EV-20261220T115557Z-campaign-loop",
+      "sha256": "948633285b6e403480fdf018000574148348911a8384cd38b4c4fe112dba1178"
+    }
+  ],
+  "assumptions": [
+    "Requirement thresholds are drafts from README figures, not owner-agreed values."
+  ],
+  "summary": {
+    "requirements": 21,
+    "hazards": 5,
+    "by_status": {
+      "verified": 17,
+      "unverified": 1,
+      "failing": 2,
+      "manual": 1
+    },
+    "gaps_by_severity": {
+      "high": 2,
+      "medium": 1,
+      "low": 0,
+      "info": 2
+    },
+    "tests": 62,
+    "tests_linked": 30
+  },
+  "statuses": [
+    {
+      "uid": "SYS-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Inspection": "manual"
+      }
+    },
+    {
+      "uid": "SYS-02",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "SYS-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "SYS-04",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "SYS-05",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "SYS-06",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "SYS-07",
+      "status": "unverified",
+      "methods": {
+        "Test": "missing"
+      }
+    },
+    {
+      "uid": "DET-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "DET-02",
+      "status": "failing",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "fail"
+      }
+    },
+    {
+      "uid": "TRK-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "TRK-02",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "TRK-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "TRK-04",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "EST-01",
+      "status": "failing",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "fail"
+      }
+    },
+    {
+      "uid": "EST-02",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "EST-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "EST-04",
+      "status": "verified",
+      "methods": {
+        "Test": "pass",
+        "Simulation": "pass"
+      }
+    },
+    {
+      "uid": "CTL-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "CTL-02",
+      "status": "manual",
+      "methods": {
+        "Inspection": "manual"
+      }
+    },
+    {
+      "uid": "CTL-03",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    },
+    {
+      "uid": "SIM-01",
+      "status": "verified",
+      "methods": {
+        "Test": "pass"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "id": "FAILING:DET-02",
+      "severity": "high",
+      "message": "'detect / * / fp_per_frame <= 0.05': 1/10 rows fail fp_per_frame <= 0.05 (near-8m: 0.09667)"
+    },
+    {
+      "id": "FAILING:EST-01",
+      "severity": "high",
+      "message": "'estimate / * / range_filtered <= 0.10': 1/10 rows fail range_filtered <= 0.1 (near-8m: 0.1035)"
+    },
+    {
+      "id": "NO_TEST:SYS-07",
+      "severity": "medium",
+      "message": "VERIFICATION lists Test but no test is linked"
+    },
+    {
+      "id": "MANUAL_EVIDENCE_REQUIRED:CTL-02",
+      "severity": "info",
+      "message": "Inspection cannot be checked automatically; it needs a recorded, human-reviewed analysis or inspection"
+    },
+    {
+      "id": "MANUAL_EVIDENCE_REQUIRED:SYS-01",
+      "severity": "info",
+      "message": "Inspection cannot be checked automatically; it needs a recorded, human-reviewed analysis or inspection"
+    }
+  ],
+  "findings": [
+    {
+      "file": "findings/verification-gaps-2026-12-20b.json",
+      "sha256": "9e2ab41c9e69031a341b89e99d203d278c5377b60557bb3da0c654167de19d7b",
+      "schema": "groundcase/findings/v1",
+      "produced_by": {
+        "skill": "verification-gaps",
+        "skill_version": "0.1.0",
+        "model": "claude-opus-5-5"
+      },
+      "scope": "The 21 drone_track requirements at commit 6e608fc (clean tree), after the CTL-01 and SYS-06 fixes, with test run EV-20261220T121339Z-tests and four campaigns executed under Groundcase.",
+      "assumptions": [
+        "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner."
+      ],
+      "findings": [
+        {
+          "id": "F-001",
+          "title": "SYS-06 now passes; its remaining violations come from range read long",
+          "severity": "medium",
+          "category": "weak-verification",
+          "claim": "After the closing-speed fix SYS-06 passes (0.1% inside 30 m against a 1% limit), but the only remaining violation happened while the range estimate read about 5 m long, a failure mode the closing-speed bound does not cover and no test exercises.",
+          "subjects": [
+            "SYS-06"
+          ],
+          "evidence": [
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T115557Z-campaign-loop",
+              "note": "separate (vision) too_close 0.001"
+            },
+            {
+              "type": "file",
+              "ref": "src/drone_track/control/guidance.py:374-391",
+              "note": "_limit_closing uses range - trigger, so a long range reading loosens the bound"
+            },
+            {
+              "type": "test",
+              "ref": "tests/test_control.py::test_separate_does_not_charge_an_intruder_it_wrongly_believes_is_fleeing"
+            }
+          ],
+          "recommendation": "Add a test with a range estimate biased long, and consider shrinking the braking room by the filter's along-ray uncertainty (range - trigger - k*sigma_along).",
+          "challenge": {
+            "status": "survived",
+            "note": "Diagnostic over the 12 runs: the six violating frames had estimated range 35.2 m against 30.0 m true; authority was 0.97, so the law was not backing off."
+          }
+        },
+        {
+          "id": "F-002",
+          "title": "EST-04's tests do not check the 2 s prediction against 3 m",
+          "severity": "high",
+          "category": "weak-verification",
+          "claim": "Neither test linked to EST-04 asserts a 3.0 m bound on the 2 s prediction across the line of sight: one only requires beating a stationary guess by 30%, and the other measures the current position estimate, not the prediction.",
+          "subjects": [
+            "EST-04"
+          ],
+          "evidence": [
+            {
+              "type": "file",
+              "ref": "tests/test_estimate.py:162-175",
+              "note": "asserts median(predicted) < 0.7 * median(moved)"
+            },
+            {
+              "type": "file",
+              "ref": "tests/test_estimate.py:187-200",
+              "note": "uses e.position, not e.path"
+            },
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T115253Z-campaign-estimate"
+            }
+          ],
+          "recommendation": "Treat the campaign criterion (now passing on executed evidence) as the primary verification, and change the second test to check the predicted path, not the current position.",
+          "challenge": {
+            "status": "revised",
+            "note": "First claimed EST-04 was unverified; the estimate campaign criterion does measure the right quantity, so the finding is narrowed to the tests."
+          }
+        },
+        {
+          "id": "F-003",
+          "title": "SYS-02 passes with only 0.6 m margin",
+          "severity": "high",
+          "category": "weak-verification",
+          "claim": "SYS-02's closest-approach criterion passes at 3.6 m against a 3.0 m limit, the minimum over 12 runs (4 scenarios x 3 seeds); with the true-state bound at 6.3 m, estimation error consumes most of the margin, and 12 runs are too few to show the limit holds.",
+          "subjects": [
+            "SYS-02"
+          ],
+          "evidence": [
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T115557Z-campaign-loop"
+            },
+            {
+              "type": "file",
+              "ref": "tests/test_control.py:222-231",
+              "note": "single-seed closed-loop test asserts range_min > 4.0"
+            }
+          ],
+          "recommendation": "Run the approach mode over more seeds and report the per-run minimum distribution, not only the overall minimum.",
+          "challenge": {
+            "status": "revised",
+            "note": "Re-run under Groundcase reproduced 3.601 m exactly, so the earlier provenance concern is resolved; the margin concern stands."
+          }
+        },
+        {
+          "id": "F-004",
+          "title": "Range filtering makes EST-01 worse at close range",
+          "severity": "medium",
+          "category": "failing-evidence",
+          "claim": "EST-01 fails only in near-8m (10.35%), and there the filtered range error is larger than the raw error (8.7%); the same happens in figure8 (7.7% raw, 9.2% filtered), so the failure comes from the filter, not the range model.",
+          "subjects": [
+            "EST-01"
+          ],
+          "evidence": [
+            {
+              "type": "gap",
+              "ref": "FAILING:EST-01"
+            },
+            {
+              "type": "evidence",
+              "ref": "EV-20261220T115253Z-campaign-estimate",
+              "note": "rows near-8m and figure8: range_raw vs range_filtered"
+            },
+            {
+              "type": "file",
+              "ref": "src/drone_track/evaluate.py:29-30"
+            }
+          ],
+          "recommendation": "Investigate filter behaviour when range changes quickly relative to its value (close range, tight turns).",
+          "challenge": {
+            "status": "survived",
+            "note": "Confirmed both rows in the recorded evidence; in the other eight scenarios filtering helps or is neutral. Values reproduced exactly in the executed campaign."
+          }
+        },
+        {
+          "id": "F-005",
+          "title": "DET-02 is tested only on an empty sky",
+          "severity": "medium",
+          "category": "weak-verification",
+          "claim": "The only test linked to DET-02 checks a sky with no target, but the measured false positives occur with a large, close target (near-8m), a condition the test never exercises.",
+          "subjects": [
+            "DET-02"
+          ],
+          "evidence": [
+            {
+              "type": "file",
+              "ref": "tests/test_detect.py:21-22"
+            },
+            {
+              "type": "gap",
+              "ref": "FAILING:DET-02"
+            }
+          ],
+          "recommendation": "Add a test at near-8m that counts non-target detections, and decide with the owner whether 0.05 per frame is the right limit given that the tracker's search window ignores most of them.",
+          "challenge": {
+            "status": "survived",
+            "note": "test_two_small_objects_side_by_side checks merging, not false positives; no other detector test counts spurious detections."
+          }
+        },
+        {
+          "id": "F-007",
+          "title": "Simulator credibility is not connected to any hazard",
+          "severity": "medium",
+          "category": "derivation-gap",
+          "claim": "Every Simulation verification of a safety-related requirement depends on the simulator, yet SYS-07 mitigates no hazard and is not itself verified, so the trace rates the simulator's own evidence as not safety-related.",
+          "subjects": [
+            "SYS-07",
+            "SIM-01"
+          ],
+          "evidence": [
+            {
+              "type": "gap",
+              "ref": "NO_TEST:SYS-07"
+            },
+            {
+              "type": "file",
+              "ref": "requirements/02_system.sdoc:118-131"
+            }
+          ],
+          "recommendation": "Link SYS-07 to the hazards whose mitigations rely on simulation (HAZ-01, HAZ-02, HAZ-04), and verify it through SIM-01 plus a comparison against real or rendered footage.",
+          "challenge": {
+            "status": "survived",
+            "note": "Checked whether Groundcase propagates safety relevance through evidence dependencies: it does not, only through requirement links."
+          }
+        }
+      ]
+    }
+  ]
+}
