@@ -26,7 +26,7 @@
         },
         {
           "type": "file",
-          "ref": "src/drone_track/evaluate.py:254-261",
+          "ref": "src/drone_track/evaluate.py:260-267",
           "note": "med = np.median; range_filtered = med(rng_rel)",
           "quote": "\"range_filtered\": med(a[\"rng_rel\"])"
         }
@@ -62,7 +62,8 @@
         {
           "type": "file",
           "ref": "src/drone_track/evaluate.py:27-41",
-          "note": "the scenario table the requirements implicitly reference"
+          "note": "the scenario table the requirements implicitly reference",
+          "quote": "SCENARIOS: dict[str, tuple[str, dict]] = {"
         }
       ],
       "recommendation": "Add one system requirement (or a TEXT block) defining the operating envelope: target range 5-80 m, target speed up to 26 m/s and acceleration up to 7 m/s^2, sky/cloud/ground backgrounds, camera vibration up to 0.3 deg, up to 3 bird-sized distractors. Rewrite the five requirements to refer to that envelope, and keep the evaluation suite as the verification of it.",

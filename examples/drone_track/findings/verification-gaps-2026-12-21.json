@@ -5,7 +5,7 @@
     "skill_version": "0.1.0",
     "model": "claude-opus-5-5"
   },
-  "scope": "The 24 drone_track requirements at commit a344051 (clean tree), with test run EV-20261221T095552Z-tests and eight campaigns executed under Groundcase, including containment (dive, depart) campaigns.",
+  "scope": "The 24 drone_track requirements at commit 338241e (clean tree), with test run EV-20261221T203855Z-tests and eight campaigns executed under Groundcase.",
   "assumptions": [
     "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner."
   ],
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "type": "evidence",
-          "ref": "EV-20261221T061422Z-campaign-loop",
+          "ref": "EV-20261221T105304Z-campaign-loop",
           "note": "separate (vision) too_close 0.001"
         },
         {
@@ -63,7 +63,7 @@
         },
         {
           "type": "evidence",
-          "ref": "EV-20261221T044325Z-campaign-estimate"
+          "ref": "EV-20261221T105024Z-campaign-estimate"
         }
       ],
       "recommendation": "Treat the campaign criterion (now passing on executed evidence) as the primary verification, and change the second test to check the predicted path, not the current position.",
@@ -93,7 +93,7 @@
         },
         {
           "type": "evidence",
-          "ref": "EV-20261221T062757Z-campaign-loop-approach",
+          "ref": "EV-20261221T110910Z-campaign-loop-approach",
           "note": "approach (vision) held 0.925, range_min 2.854; oracle held 1.0, range_min 6.301"
         },
         {
@@ -125,7 +125,7 @@
         },
         {
           "type": "evidence",
-          "ref": "EV-20261221T044325Z-campaign-estimate",
+          "ref": "EV-20261221T105024Z-campaign-estimate",
           "note": "near-8m: range_raw 0.087, range_filtered 0.104"
         },
         {
@@ -152,12 +152,12 @@
       "evidence": [
         {
           "type": "evidence",
-          "ref": "EV-20261221T043739Z-campaign-detect",
+          "ref": "EV-20261221T104437Z-campaign-detect",
           "note": "near-8m dup_per_frame 0.10, fp_per_frame 0.00"
         },
         {
           "type": "evidence",
-          "ref": "EV-20261221T044050Z-campaign-track",
+          "ref": "EV-20261221T104742Z-campaign-track",
           "note": "near-8m ambiguous 0.10"
         },
         {
@@ -174,28 +174,100 @@
     },
     {
       "id": "F-007",
-      "title": "Simulator credibility is not connected to any hazard",
+      "title": "Simulator credibility is verified but not tied to any hazard",
       "severity": "medium",
       "category": "derivation-gap",
-      "claim": "Every Simulation verification of a safety-related requirement depends on the simulator, yet SYS-07 mitigates no hazard and is not itself verified, so the trace rates the simulator's own evidence as not safety-related.",
+      "claim": "SYS-07 is now verified by five tests, but it mitigates no hazard, so the trace still rates the simulator's evidence as not safety-related although every Simulation verification of a safety requirement rests on it.",
       "subjects": [
         "SYS-07",
         "SIM-01"
       ],
       "evidence": [
         {
-          "type": "gap",
-          "ref": "NO_TEST:SYS-07"
+          "type": "test",
+          "ref": "tests/test_sim.py::test_simulation_is_identical_in_a_fresh_process"
+        },
+        {
+          "type": "test",
+          "ref": "tests/test_sim.py::test_ground_truth_pixel_centre_is_the_exact_projection_of_the_target"
         },
         {
           "type": "file",
-          "ref": "requirements/02_system.sdoc:118-131"
+          "ref": "requirements/02_system.sdoc",
+          "quote": "UID: SYS-07"
         }
       ],
       "recommendation": "Link SYS-07 to the hazards whose mitigations rely on simulation (HAZ-01, HAZ-02, HAZ-04), and verify it through SIM-01 plus a comparison against real or rendered footage.",
       "challenge": {
+        "status": "revised",
+        "note": "The earlier version cited the missing test (NO_TEST:SYS-07); tests now exist, so the finding is narrowed to the missing link to hazards."
+      }
+    },
+    {
+      "id": "F-009",
+      "title": "CTL-03 fails only where approach already fails",
+      "severity": "medium",
+      "category": "failing-evidence",
+      "claim": "CTL-03 passes in all four modes over 12 flights (edge margin 215 px or more) but fails in the 40-flight approach campaign at 29 px, the same close-range flights that fail SYS-02 and SYS-03, so it is a symptom of the approach weakness (F-003), not a separate camera-lead defect.",
+      "subjects": [
+        "CTL-03",
+        "SYS-03"
+      ],
+      "evidence": [
+        {
+          "type": "gap",
+          "ref": "FAILING:CTL-03"
+        },
+        {
+          "type": "gap",
+          "ref": "FAILING:SYS-03"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T105304Z-campaign-loop",
+          "note": "edge_margin: follow 243, orbit 232, approach 215, separate 236 px (vision)"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T110910Z-campaign-loop-approach",
+          "note": "approach (vision) edge_margin 29.4 px, held 0.925"
+        }
+      ],
+      "recommendation": "Fix the close-range approach weakness first and re-run loop-approach; only revisit camera lead if CTL-03 still fails afterwards.",
+      "challenge": {
         "status": "survived",
-        "note": "Checked whether Groundcase propagates safety relevance through evidence dependencies: it does not, only through requirement links."
+        "note": "The oracle approach row also has a lower margin (118 px) than other modes, so close range narrows the margin by geometry; the vision failures go far below that."
+      }
+    },
+    {
+      "id": "F-010",
+      "title": "The filter is slightly overconfident about depth at 50 m",
+      "severity": "medium",
+      "category": "failing-evidence",
+      "claim": "At 50 m the actual depth error lies within the filter's own 2-sigma bound in 89.9% of frames against a 90% draft threshold (about 95% for an honest filter), while every other scenario reaches 91-100%: the depth uncertainty is understated at long range, the overconfidence HAZ-05 describes.",
+      "subjects": [
+        "EST-02"
+      ],
+      "evidence": [
+        {
+          "type": "gap",
+          "ref": "FAILING:EST-02"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T105024Z-campaign-estimate",
+          "note": "depth_within_2sigma: far-50m 0.899, hard 0.908, others 0.947-1.0"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/estimate/pipeline.py",
+          "quote": "sigma_r, self.range_model.sigma_systematic(rng) * np.sqrt(n_corr)"
+        }
+      ],
+      "recommendation": "Study together with EST-01: the range-error model (systematic part scaled by range, correlation time 0.5 s) may understate error at long range while the filter underperforms at short range.",
+      "challenge": {
+        "status": "survived",
+        "note": "The margin is small (0.1 percentage point), but the threshold was set in the audit before the metric existed, and the pattern (worst at 50 m and in 'hard', also at 50 m) is consistent."
       }
     }
   ]

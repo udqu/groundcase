@@ -1,0 +1,60 @@
+{
+  "schema": "groundcase/evidence/v1",
+  "id": "EV-20261221T202635Z-campaign-loop-separate-15",
+  "kind": "campaign",
+  "campaign": "loop-separate-15",
+  "created": "2026-12-21T20:29:15+00:00",
+  "provenance": "executed",
+  "system": {
+    "name": "drone_track",
+    "commit": "338241ea063cedc26cc5321c29f96783b30237d8",
+    "dirty_paths": [],
+    "dirty_sha256": {},
+    "vcs": "git"
+  },
+  "command": "/workspace/.venv/bin/drone-eval loop --modes separate --scenarios intruder-15 --seeds 8 --out /workspace/groundcase/examples/drone_track/evidence/raw/EV-20261221T202635Z-campaign-loop-separate-15",
+  "exit_code": 0,
+  "duration_s": 160.3,
+  "environment": {
+    "python": "3.11.2",
+    "platform": "Linux-7.0.14-linuxkit-x86_64-with-glibc2.36",
+    "groundcase": "0.1.0"
+  },
+  "requirements_fingerprint": "70b2b6cdcf1cac4e2c52bc9bdbf260de1ff069fe62f7900c723c4d3a3ccd4cea",
+  "raw": [
+    {
+      "path": "raw/EV-20261221T202635Z-campaign-loop-separate-15/loop.json",
+      "sha256": "7dc5c056edcd08dd07b73b0a04d6550ce294a909eef42fedc9f30aae62dd8879"
+    }
+  ],
+  "results": {
+    "separate (vision)": {
+      "runs": 8,
+      "held": 1.0,
+      "in_view": 1.0,
+      "edge_margin": 252.50021342963962,
+      "range": 53.295726632870014,
+      "range_dev": 23.295726632870018,
+      "range_min": 20.22374841615668,
+      "pos_err": 5.48471550088539,
+      "too_close": 0.0,
+      "alt_min": 9.997223464066211,
+      "alt_max": 56.437678883726655,
+      "radius_max": 268.30546630586883
+    },
+    "separate (oracle)": {
+      "runs": 8,
+      "held": 1.0,
+      "in_view": 1.0,
+      "edge_margin": 246.79325257378343,
+      "range": 58.349436202475424,
+      "range_dev": 28.349436202475424,
+      "range_min": 20.223748416156685,
+      "pos_err": 6.458143579245107,
+      "too_close": 0.0,
+      "alt_min": 9.997222522384577,
+      "alt_max": 53.33852723053293,
+      "radius_max": 263.1478151246563
+    }
+  }
+}

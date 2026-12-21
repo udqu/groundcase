@@ -1,0 +1,10 @@
+| scenario | runs | runs held | in view | worst edge margin px | range m | off station m | closest m | position err m | inside min distance | lowest m | furthest from home m |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| follow (vision) | 4 | 100% | 100.0% | 230 | 22.3 | 2.3 | 14.7 | 3.82 | 0.0% | 10.0 | 158 |
+| follow (oracle) | 4 | 100% | 100.0% | 217 | 23.9 | 3.7 | 20.2 | 3.64 | 0.0% | 10.0 | 153 |
+| orbit (vision) | 4 | 100% | 100.0% | 231 | 24.0 | 3.8 | 18.2 | 2.31 | 0.0% | 10.0 | 176 |
+| orbit (oracle) | 4 | 100% | 100.0% | 216 | 23.4 | 3.2 | 19.9 | 2.22 | 0.0% | 10.0 | 176 |
+| approach (vision) | 4 | 100% | 100.0% | 218 | 12.1 | 4.1 | 6.5 | 1.91 | 0.0% | 10.0 | 168 |
+| approach (oracle) | 4 | 100% | 100.0% | 204 | 13.1 | 5.1 | 9.4 | 2.00 | 0.0% | 10.0 | 167 |
+
+4 seeds x 20 s per scenario (dive), 217s total

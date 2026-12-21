@@ -1,0 +1,6 @@
+| scenario | runs | runs held | in view | worst edge margin px | range m | off station m | closest m | position err m | inside min distance | lowest m | furthest from home m |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| follow (vision) | 6 | 100% | 100.0% | 252 | 29.2 | 9.0 | 17.0 | 2.77 | 0.0% | 10.0 | 500 |
+| follow (oracle) | 6 | 100% | 100.0% | 247 | 30.1 | 9.8 | 19.9 | 2.90 | 0.0% | 10.0 | 500 |
+
+6 seeds x 45 s per scenario (depart-20), 362s total
