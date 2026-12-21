@@ -148,13 +148,19 @@ RELATIONS:
 [REQUIREMENT]
 UID: EST-02
 TIER: Subsystem
-VERIFICATION: Test
+VERIFICATION: Test, Simulation
 TITLE: Honest depth uncertainty
 STATEMENT: >>>
-The filter's reported depth uncertainty shall not understate the actual depth error when the range error is systematic rather than white.
+The actual depth error (along the line of sight) shall lie within the filter's own reported 2-sigma bound in at least 90% of frames, in every scenario of the estimation suite, including when the range error is systematic rather than white.
+<<<
+ACCEPTANCE: >>>
+estimate / * / depth_within_2sigma >= 0.90
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/estimate/filter.py
+<<<
+RATIONALE: >>>
+Draft threshold from requirements audit F-007, set before the metric existed. An honest Gaussian filter would reach about 95%; 90% allows for correlated range errors. To be confirmed by the owner.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -237,13 +243,20 @@ RELATIONS:
 [REQUIREMENT]
 UID: CTL-03
 TIER: Subsystem
-VERIFICATION: Test
+VERIFICATION: Test, Simulation
 TITLE: Lead the camera aim
 STATEMENT: >>>
-The camera aim command shall lead the target's motion enough to cover the gimbal lag.
+The camera aim command shall lead the target's motion to cover the gimbal lag, so that in every guidance mode, flying on its own estimates, the target stays at least 100 px from the image edge in 95% of the frames in which it is in view.
+<<<
+ACCEPTANCE: >>>
+loop / * (vision) / edge_margin >= 100
+loop-approach / approach (vision) / edge_margin >= 100
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/control/guidance.py
+<<<
+RATIONALE: >>>
+Draft threshold (requirements audit F-007): 100 px is about 37% of the half image height (270 px), room for an unexpected manoeuvre before the target leaves the frame. To be confirmed by the owner.
 <<<
 RELATIONS:
 - TYPE: Parent
