@@ -6,7 +6,12 @@ IMPORT_FROM_FILE: groundcase.sgra
 
 [TEXT]
 STATEMENT: >>>
-System-level requirements. Thresholds are drafted from the figures the drone_track README reports, so that the example exercises real evidence; they are proposals for the system's owner to confirm, not agreed values.
+System-level requirements. Thresholds are drafted from the figures the drone_track README reports, so that the example exercises real evidence; they are proposals for the system's owner to confirm, not agreed values, except where a RATIONALE records an owner decision.
+<<<
+
+[TEXT]
+STATEMENT: >>>
+Operating envelope. Unless a requirement says otherwise, requirements hold for: target range 5 to 80 m; target speed up to 26 m/s and acceleration up to 7 m/s^2 (random, figure-8 and straight paths); sky, cloud and ground backgrounds; camera vibration up to 0.3 deg and sensor noise up to 8 grey levels; up to 3 bird-sized distractors. The drone-eval scenario suites exercise this envelope; they verify it, they do not define it.
 <<<
 
 [REQUIREMENT]
@@ -31,6 +36,7 @@ In approach mode, flying on its own estimates, the pursuer shall not come closer
 <<<
 ACCEPTANCE: >>>
 loop / approach (vision) / range_min >= 3.0
+loop-approach / approach (vision) / range_min >= 3.0
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/control/guidance.py
@@ -55,6 +61,8 @@ In every guidance mode, flying on its own estimates, the system shall keep the t
 ACCEPTANCE: >>>
 loop / * (vision) / in_view >= 0.99
 loop / * (vision) / held >= 1.0
+loop-approach / approach (vision) / in_view >= 0.99
+loop-approach / approach (vision) / held >= 1.0
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/control/guidance.py
@@ -70,7 +78,7 @@ TIER: System
 VERIFICATION: Test
 TITLE: Give up authority without a valid estimate
 STATEMENT: >>>
-When no valid target estimate is available, or its uncertainty grows, guidance shall reduce its commanded acceleration towards zero and keep the camera aimed where the target was last seen.
+When the filter's position uncertainty (1 sigma) exceeds 2 m, guidance shall scale its commanded acceleration down linearly, to 15% at 12 m and above. With no usable estimate it shall decay its held command by at least half per second and keep the camera aimed where the target was last seen.
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/control/guidance.py
@@ -102,13 +110,17 @@ TIER: System
 VERIFICATION: Test, Simulation
 TITLE: Separation from an intruder
 STATEMENT: >>>
-In separation mode the system shall keep an intruder beyond the 30 m minimum distance for at least 99% of the time after the first 5 s.
+For intruders flying at up to 15 m/s, in separation mode the system shall keep the intruder beyond the 30 m minimum distance for at least 99% of the time after the first 5 s (the evaluation starts each run inside the minimum).
 <<<
 ACCEPTANCE: >>>
 loop / separate (vision) / too_close <= 0.01
+loop-separate-15 / separate (vision) / too_close <= 0.01
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/control/guidance.py
+<<<
+RATIONALE: >>>
+Owner decision, 2026-12-21. Intruder speed bound 15 m/s: half the pursuer's 30 m/s, leaving escape margin. Straight intruders head in a random direction per seed, so closing geometry varies; a controlled head-on case needs a simulator extension.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -129,3 +141,46 @@ src/drone_track/sim
 RATIONALE: >>>
 Every Simulation verification in this case depends on the simulator. If its ground truth is wrong, all of that evidence is wrong with it (compare tool qualification in DO-330).
 <<<
+
+[REQUIREMENT]
+UID: SYS-08
+TIER: System
+VERIFICATION: Simulation
+TITLE: Minimum distance while following or orbiting
+STATEMENT: >>>
+In follow and orbit modes, flying on its own estimates, the pursuer shall not come closer than 8.0 m to the target.
+<<<
+ACCEPTANCE: >>>
+loop / follow (vision) / range_min >= 8.0
+loop / orbit (vision) / range_min >= 8.0
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+<<<
+RATIONALE: >>>
+Owner decision, 2026-12-21. 8 m is 40% of the 20 m nominal range; vision-steered runs came to 11.6 m at worst. Before this requirement, HAZ-01 was bounded only in approach mode (requirements audit F-005).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-01
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-09
+TIER: System
+VERIFICATION: Test
+TITLE: Bounded flight on prediction
+STATEMENT: >>>
+Guidance shall not steer on a target estimate more than 0.5 s after the filter last accepted a measurement; beyond that it shall behave as with no estimate.
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+src/drone_track/estimate/pipeline.py
+<<<
+RATIONALE: >>>
+Owner decision, 2026-12-21. The filter keeps an estimate valid for up to 1.5 s without a measurement (about 45 m at 30 m/s); 0.5 s is just past the tracker's 0.4 s lost declaration (requirements audit F-004).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-02
+  ROLE: Mitigates

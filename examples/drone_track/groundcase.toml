@@ -36,6 +36,19 @@ command = "/workspace/.venv/bin/drone-eval loop --out {out}"
 output = "loop.json"
 estimate_minutes = 15
 
+# 40 vision flights in approach mode: enough to show the SYS-02/SYS-03 margin
+# (zero failures in 40 bounds the per-flight failure rate below 7.5% at 95%).
+[campaigns.loop-approach]
+command = "/workspace/.venv/bin/drone-eval loop --modes approach --seeds 10 --out {out}"
+output = "loop.json"
+estimate_minutes = 12
+
+# Separation against faster intruders (SYS-06, owner bound 15 m/s).
+[campaigns.loop-separate-15]
+command = "/workspace/.venv/bin/drone-eval loop --modes separate --scenarios intruder-15 --seeds 8 --out {out}"
+output = "loop.json"
+estimate_minutes = 3
+
 # Findings may also cite files in the Groundcase repository itself, such as domain packs.
 [citations]
 extra_roots = ["../.."]

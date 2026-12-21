@@ -129,7 +129,7 @@ TIER: Subsystem
 VERIFICATION: Test, Simulation
 TITLE: Range accuracy
 STATEMENT: >>>
-The filtered range estimate shall be within 10% (mean relative error) of the true range in every scenario of the estimation suite, which covers 8 to 80 m.
+The median relative error of the filtered range estimate shall not exceed 10% in any scenario of the estimation suite, which covers 8 to 80 m.
 <<<
 ACCEPTANCE: >>>
 estimate / * / range_filtered <= 0.10
@@ -139,7 +139,7 @@ src/drone_track/estimate/range_model.py
 src/drone_track/estimate/filter.py
 <<<
 RATIONALE: >>>
-README: range from apparent size carries a ~9% error that depends on the target's viewing angle.
+README: range from apparent size carries a ~9% error that depends on the target's viewing angle. Owner decision, 2026-12-21. The statistic is the median, which is what drone-eval reports; tails are the concern of EST-02 (requirements audit F-001).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -167,7 +167,7 @@ TIER: Subsystem
 VERIFICATION: Test
 TITLE: Reject outlier measurements
 STATEMENT: >>>
-The filter shall reject a measurement inconsistent with its prediction instead of absorbing it into the state.
+The filter shall reject a measurement whose normalised innovation exceeds the 99.9% chi-square gate for 3 degrees of freedom (16.3), instead of absorbing it into the state.
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/estimate/filter.py

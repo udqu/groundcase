@@ -51,3 +51,14 @@ STATEMENT: >>>
 The filter reports more certainty than it has, so guidance applies full authority to a wrong state.
 <<<
 SEVERITY: Major
+
+[HAZARD]
+UID: HAZ-06
+TITLE: Flyaway or ground impact while following
+STATEMENT: >>>
+The pursuer follows its target out of the operational volume or down toward the ground, because guidance sets its goal relative to the target only.
+<<<
+SEVERITY: Hazardous
+RATIONALE: >>>
+Added from requirements audit F-008 (uas domain pack categories: flyaway / loss of containment, ground impact). No mitigation exists yet; it needs a guidance feature (volume and minimum-altitude limits) before a requirement can be verified.
+<<<

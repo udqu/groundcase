@@ -5,7 +5,7 @@
     "skill_version": "0.1.0",
     "model": "claude-opus-5-5"
   },
-  "scope": "The 21 drone_track requirements at commit 941c37f (clean tree), after the CTL-01 and SYS-06 fixes and the DET-02 evaluation change, with test run EV-20261221T050107Z-tests and four campaigns executed under Groundcase.",
+  "scope": "The 23 drone_track requirements at commit bcdb1e4 (clean tree), with test run EV-20261221T064223Z-tests and six campaigns executed under Groundcase, including 40-flight approach and 15 m/s intruder campaigns.",
   "assumptions": [
     "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner."
   ],
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "type": "evidence",
-          "ref": "EV-20261221T044546Z-campaign-loop",
+          "ref": "EV-20261221T061422Z-campaign-loop",
           "note": "separate (vision) too_close 0.001"
         },
         {
@@ -74,28 +74,39 @@
     },
     {
       "id": "F-003",
-      "title": "SYS-02 passes with only 0.6 m margin",
+      "title": "Approach fails in about 10% of flights once enough are flown",
       "severity": "high",
-      "category": "weak-verification",
-      "claim": "SYS-02's closest-approach criterion passes at 3.6 m against a 3.0 m limit, the minimum over 12 runs (4 scenarios x 3 seeds); with the true-state bound at 6.3 m, estimation error consumes most of the margin, and 12 runs are too few to show the limit holds.",
+      "category": "failing-evidence",
+      "claim": "With 40 vision flights instead of 12, approach mode loses the target for 1 s or more in 3 flights and comes within 2.85 m (limit 3.0 m) in a fourth, so SYS-02 and SYS-03 fail; the true-state runs hold all 40 at 6.3 m or more, so estimation, not the guidance law, is the cause.",
       "subjects": [
-        "SYS-02"
+        "SYS-02",
+        "SYS-03"
       ],
       "evidence": [
         {
+          "type": "gap",
+          "ref": "FAILING:SYS-02"
+        },
+        {
+          "type": "gap",
+          "ref": "FAILING:SYS-03"
+        },
+        {
           "type": "evidence",
-          "ref": "EV-20261221T044546Z-campaign-loop"
+          "ref": "EV-20261221T062757Z-campaign-loop-approach",
+          "note": "approach (vision) held 0.925, range_min 2.854; oracle held 1.0, range_min 6.301"
         },
         {
           "type": "file",
-          "ref": "tests/test_control.py:222-231",
-          "note": "single-seed closed-loop test asserts range_min > 4.0"
+          "ref": "src/drone_track/control/guidance.py",
+          "quote": "max_blind: float = 0.5",
+          "note": "the 0.5 s limit reduced failing flights from 6 to 4 in a paired comparison"
         }
       ],
-      "recommendation": "Run the approach mode over more seeds and report the per-run minimum distribution, not only the overall minimum.",
+      "recommendation": "Investigate the four failing flights (baseline seed 7, birds seeds 6 and 8: loss of target at close range; figure8 seed 3: 2.85 m in a turn). Close-range duplicates and the EST-01 range error are the first suspects. Keep the 40-flight campaign as the verification; 12 flights hid the problem.",
       "challenge": {
-        "status": "revised",
-        "note": "Re-run under Groundcase reproduced 3.601 m exactly, so the earlier provenance concern is resolved; the margin concern stands."
+        "status": "survived",
+        "note": "Paired runs with and without the 0.5 s blind limit (identical seeds, settings passed per flight) show the failures predate today's change: 6 failing flights without it, 4 with it."
       }
     },
     {
