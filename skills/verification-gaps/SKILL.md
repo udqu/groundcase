@@ -42,6 +42,8 @@ decisions.
 4. **Write findings** to `findings/<skill>-<date>.json` in the case folder, following
    `docs/findings.md`. Each finding states one falsifiable claim and cites what it rests on:
    `file` with line ranges for test code, `test` node IDs, `evidence` IDs, and `gap` IDs.
+   Give every `file` citation into code a `quote`: a short, distinctive fragment of the
+   cited lines. Validation then fails, and says where the text went, if the code has moved.
 
 5. **Challenge every finding before you keep it.** Switch roles: try to show the finding
    wrong. Is there another test you missed (search the test tree for the behaviour, not

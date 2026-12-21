@@ -215,3 +215,36 @@ def test_safety_case_view_shows_hazards_requirements_and_status(mini):
     assert "HAZ_2{{" in md and ":::unmitigated" in md
     assert "REQ_2[" in md and ":::verified" in md
     assert "REQ_3[" not in md                       # not safety-related: not in the argument
+
+
+# --- citation pinning and roots ----------------------------------------------
+def test_a_quote_pins_a_file_citation_and_reports_where_the_text_moved(mini):
+    tr = build(mini)
+    ok = _findings(("file", "src/brake.py:2"))
+    ok["findings"][0]["evidence"][0]["quote"] = "return min(x,   1.0)"   # whitespace-insensitive
+    assert validate_findings(ok, tr, set()) == []
+    moved = _findings(("file", "src/brake.py:1"))
+    moved["findings"][0]["evidence"][0]["quote"] = "return min(x, 1.0)"
+    errs = validate_findings(moved, tr, set())
+    assert any("appears at line 2" in e for e in errs), errs
+    gone = _findings(("file", "src/brake.py"))
+    gone["findings"][0]["evidence"][0]["quote"] = "return max(x"
+    assert any("does not appear anywhere" in e for e in validate_findings(gone, tr, set()))
+
+
+def test_quotes_are_refused_on_citations_they_cannot_check(mini):
+    doc = _findings(("file", "src/brake.py"), ("gap", "NO_TEST:REQ-3"))
+    doc["findings"][0]["evidence"][1]["quote"] = "anything"
+    assert any("only checked on file citations" in e for e in validate_findings(doc, build(mini), set()))
+
+
+def test_extra_citation_roots_make_shared_files_citable(mini, tmp_path):
+    shared = tmp_path / "shared"
+    (shared / "domains").mkdir(parents=True)
+    (shared / "domains" / "pack.toml").write_text('hazard_categories = ["flyaway"]\n')
+    doc = _findings(("file", "domains/pack.toml:1"))
+    assert any("not found" in e for e in validate_findings(doc, build(mini), set()))
+    cfg = mini.dir / "groundcase.toml"
+    cfg.write_text(cfg.read_text() + '\n[citations]\nextra_roots = ["../shared"]\n')
+    from groundcase.config import load_case
+    assert validate_findings(doc, build(load_case(mini.dir)), set()) == []

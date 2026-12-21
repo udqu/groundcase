@@ -44,8 +44,10 @@
             "properties": {
               "type": {"enum": ["item", "file", "test", "evidence", "gap"]},
               "ref": {"type": "string",
-                      "description": "item: an ID. file: path[:line[-line]] relative to the system root or case dir. test: a test node ID. evidence: an EV- ID. gap: a gap ID from `groundcase trace`."},
-              "note": {"type": "string"}
+                      "description": "item: an ID. file: path[:line[-line]] relative to the system root, the case dir or a [citations] extra root. test: a test node ID. evidence: an EV- ID. gap: a gap ID from `groundcase trace`."},
+              "note": {"type": "string"},
+              "quote": {"type": "string", "minLength": 3,
+                        "description": "file only: text that must appear within the cited lines (whitespace-insensitive). Pins the citation so it fails if the code moves."}
             }
           }
         },

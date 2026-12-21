@@ -36,6 +36,7 @@ class Case:
     verify_timeout_min: float
     campaigns: dict[str, Campaign] = field(default_factory=dict)
     domain: str | None = None
+    citation_roots: list[Path] = field(default_factory=list)   # extra folders findings may cite
 
     @property
     def evidence_dir(self) -> Path:
@@ -88,4 +89,5 @@ def load_case(case_dir: Path | None = None) -> Case:
         verify_timeout_min=float(ver.get("timeout_minutes", 30)),
         campaigns=camps,
         domain=raw.get("domain"),
+        citation_roots=[(d / r).resolve() for r in raw.get("citations", {}).get("extra_roots", [])],
     )

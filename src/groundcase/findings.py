@@ -36,6 +36,8 @@ def validate(doc: dict, trace: Trace, evidence_ids: set[str]) -> list[str]:
                         "evidence record or gap that supports the claim")
         for e in f["evidence"]:
             t, ref = e["type"], e["ref"]
+            if "quote" in e and t != "file":
+                errs.append(f"{fid}: a quote is only checked on file citations, not on {t} {ref!r}")
             if t == "item" and ref not in items:
                 errs.append(f"{fid}: item {ref!r} does not exist")
             elif t == "test" and ref.split("[")[0] not in tests:
@@ -45,7 +47,7 @@ def validate(doc: dict, trace: Trace, evidence_ids: set[str]) -> list[str]:
             elif t == "gap" and ref not in gaps:
                 errs.append(f"{fid}: gap {ref!r} is not reported by the current trace")
             elif t == "file":
-                msg = resolve_file_ref(trace, ref)
+                msg = resolve_file_ref(trace, ref, e.get("quote"))
                 if msg:
                     errs.append(f"{fid}: {msg}")
     return errs

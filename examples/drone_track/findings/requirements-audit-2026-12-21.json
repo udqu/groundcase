@@ -1,109 +1,262 @@
 {
   "schema": "groundcase/findings/v1",
-  "produced_by": {"skill": "requirements-audit", "skill_version": "0.1.0", "model": "claude-opus-5-5"},
+  "produced_by": {
+    "skill": "requirements-audit",
+    "skill_version": "0.1.0",
+    "model": "claude-opus-5-5"
+  },
   "scope": "All 5 hazards and 21 requirements of the drone_track case (requirements fingerprint eea7e6ef35b6), checked against the skill's INCOSE-derived rules and the uas domain pack.",
-  "assumptions": ["The case covers the simulated pursuit function only; airframe, link and operator procedures are out of scope unless a hazard needs them."],
+  "assumptions": [
+    "The case covers the simulated pursuit function only; airframe, link and operator procedures are out of scope unless a hazard needs them."
+  ],
   "findings": [
     {
-      "id": "F-001", "title": "EST-01 says mean error; its criterion measures the median",
-      "severity": "medium", "category": "inconsistency",
+      "id": "F-001",
+      "title": "EST-01 says mean error; its criterion measures the median",
+      "severity": "medium",
+      "category": "inconsistency",
       "claim": "EST-01 requires the mean relative range error to be within 10%, but the campaign metric range_filtered is the median of the per-frame relative errors, so the criterion checks a different statistic, one that hides the tail.",
-      "subjects": ["EST-01"],
+      "subjects": [
+        "EST-01"
+      ],
       "evidence": [
-        {"type": "file", "ref": "requirements/03_subsystem.sdoc:126-146"},
-        {"type": "file", "ref": "src/drone_track/evaluate.py:243-250", "note": "med = np.median; range_filtered = med(rng_rel)"}
+        {
+          "type": "file",
+          "ref": "requirements/03_subsystem.sdoc:126-146"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/evaluate.py:243-250",
+          "note": "med = np.median; range_filtered = med(rng_rel)",
+          "quote": "\"range_filtered\": med(a[\"rng_rel\"])"
+        }
       ],
       "recommendation": "Decide which statistic matters. If tails matter for guidance, state a percentile: 'The 95th-percentile relative error of the filtered range shall not exceed X% ...' and add that metric to drone-eval estimate. Otherwise change 'mean' to 'median'.",
-      "challenge": {"status": "survived", "note": "Checked whether any other metric reports a mean: none does; every estimate metric uses the same med() helper."}
+      "challenge": {
+        "status": "survived",
+        "note": "Checked whether any other metric reports a mean: none does; every estimate metric uses the same med() helper."
+      }
     },
     {
-      "id": "F-002", "title": "Requirements define their conditions by pointing at the test suite",
-      "severity": "medium", "category": "missing-condition",
+      "id": "F-002",
+      "title": "Requirements define their conditions by pointing at the test suite",
+      "severity": "medium",
+      "category": "missing-condition",
       "claim": "DET-01, TRK-01, EST-01, EST-04 and SYS-03 state their conditions as 'every scenario of the evaluation suite', so adding or removing a scenario silently changes the requirement, and the operating envelope (range band, target speed and manoeuvre, background, distractors) is never stated.",
-      "subjects": ["DET-01", "TRK-01", "EST-01", "EST-04", "SYS-03"],
+      "subjects": [
+        "DET-01",
+        "TRK-01",
+        "EST-01",
+        "EST-04",
+        "SYS-03"
+      ],
       "evidence": [
-        {"type": "file", "ref": "requirements/03_subsystem.sdoc:10-26"},
-        {"type": "file", "ref": "requirements/03_subsystem.sdoc:54-74"},
-        {"type": "file", "ref": "src/drone_track/evaluate.py:27-41", "note": "the scenario table the requirements implicitly reference"}
+        {
+          "type": "file",
+          "ref": "requirements/03_subsystem.sdoc:10-26"
+        },
+        {
+          "type": "file",
+          "ref": "requirements/03_subsystem.sdoc:54-74"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/evaluate.py:27-41",
+          "note": "the scenario table the requirements implicitly reference"
+        }
       ],
       "recommendation": "Add one system requirement (or a TEXT block) defining the operating envelope: target range 5-80 m, target speed up to 26 m/s and acceleration up to 7 m/s^2, sky/cloud/ground backgrounds, camera vibration up to 0.3 deg, up to 3 bird-sized distractors. Rewrite the five requirements to refer to that envelope, and keep the evaluation suite as the verification of it.",
-      "challenge": {"status": "survived", "note": "Looked for an envelope in the document TEXT blocks and in parents: none is stated; the README describes the scenarios, not requirements."}
+      "challenge": {
+        "status": "survived",
+        "note": "Looked for an envelope in the document TEXT blocks and in parents: none is stated; the README describes the scenarios, not requirements."
+      }
     },
     {
-      "id": "F-003", "title": "SYS-04 cannot be verified as written",
-      "severity": "high", "category": "untestable",
+      "id": "F-003",
+      "title": "SYS-04 cannot be verified as written",
+      "severity": "high",
+      "category": "untestable",
       "claim": "SYS-04 says guidance shall reduce acceleration 'towards zero' when 'uncertainty grows', with no uncertainty threshold, no rate and no time bound, so any decrease at all would satisfy it and no test can fail it.",
-      "subjects": ["SYS-04"],
+      "subjects": [
+        "SYS-04"
+      ],
       "evidence": [
-        {"type": "file", "ref": "requirements/02_system.sdoc:67-84"},
-        {"type": "test", "ref": "tests/test_control.py::test_authority_falls_as_the_filter_becomes_unsure"}
+        {
+          "type": "file",
+          "ref": "requirements/02_system.sdoc:67-84"
+        },
+        {
+          "type": "test",
+          "ref": "tests/test_control.py::test_authority_falls_as_the_filter_becomes_unsure"
+        }
       ],
       "recommendation": "Rewrite with numbers taken from the implementation: 'When the position uncertainty (1 sigma) exceeds 12 m, guidance shall command no more than 15% of maximum acceleration; with no valid estimate it shall decay its command to zero within 1 s and hold the camera on the last seen bearing.'",
-      "challenge": {"status": "survived", "note": "Checked the guidance config: sigma_zero 12 m and min_authority 0.15 exist, so a quantified requirement is available and would be testable."}
+      "challenge": {
+        "status": "survived",
+        "note": "Checked the guidance config: sigma_zero 12 m and min_authority 0.15 exist, so a quantified requirement is available and would be testable."
+      }
     },
     {
-      "id": "F-004", "title": "No requirement bounds how long the pursuer flies on prediction",
-      "severity": "high", "category": "missing-requirement",
+      "id": "F-004",
+      "title": "No requirement bounds how long the pursuer flies on prediction",
+      "severity": "high",
+      "category": "missing-requirement",
       "claim": "The tracker declares the target lost after 12 frames (0.4 s), but the filter keeps the estimate valid for up to 1.5 s without a measurement, and guidance flies on it; HAZ-02 (flight on a lost estimate) is mitigated by no requirement that bounds this interval.",
-      "subjects": ["HAZ-02", "SYS-04", "TRK-02"],
+      "subjects": [
+        "HAZ-02",
+        "SYS-04",
+        "TRK-02"
+      ],
       "evidence": [
-        {"type": "file", "ref": "src/drone_track/estimate/filter.py:36-37", "note": "max_coast 1.5 s"},
-        {"type": "file", "ref": "src/drone_track/estimate/filter.py:170-171"},
-        {"type": "file", "ref": "src/drone_track/track/tracker.py:64", "note": "tracker max_coast 12 frames"},
-        {"type": "file", "ref": "requirements/01_hazards.sdoc:23-29"}
+        {
+          "type": "file",
+          "ref": "src/drone_track/estimate/filter.py:36-37",
+          "note": "max_coast 1.5 s",
+          "quote": "max_coast: float = 1.5"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/estimate/filter.py:170-171"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/track/tracker.py:64",
+          "note": "tracker max_coast 12 frames",
+          "quote": "max_coast: int = 12"
+        },
+        {
+          "type": "file",
+          "ref": "requirements/01_hazards.sdoc:23-29"
+        }
       ],
       "recommendation": "Add: 'The system shall not use a target estimate for guidance more than T s after its last accepted measurement', choose T with the hazard in mind (the 1.5 s now allows ~45 m of flight at 30 m/s), and verify it with a test that blanks the camera mid-flight.",
-      "challenge": {"status": "revised", "note": "First framed as a TRK-02/filter inconsistency; the two limits serve different purposes (re-acquisition vs. estimate validity), so the finding is narrowed to the missing bound on guidance."}
+      "challenge": {
+        "status": "revised",
+        "note": "First framed as a TRK-02/filter inconsistency; the two limits serve different purposes (re-acquisition vs. estimate validity), so the finding is narrowed to the missing bound on guidance."
+      }
     },
     {
-      "id": "F-005", "title": "Collision is only bounded in approach mode",
-      "severity": "medium", "category": "derivation-gap",
+      "id": "F-005",
+      "title": "Collision is only bounded in approach mode",
+      "severity": "medium",
+      "category": "derivation-gap",
       "claim": "HAZ-01 covers following and approaching, but its only mitigation, SYS-02, sets a minimum distance in approach mode; follow and orbit have no minimum distance requirement, although vision-steered runs come within 11.6 m.",
-      "subjects": ["HAZ-01", "SYS-02"],
+      "subjects": [
+        "HAZ-01",
+        "SYS-02"
+      ],
       "evidence": [
-        {"type": "file", "ref": "requirements/01_hazards.sdoc:12-21"},
-        {"type": "file", "ref": "requirements/02_system.sdoc:24-45"},
-        {"type": "evidence", "ref": "EV-20261221T044546Z-campaign-loop", "note": "orbit (vision) range_min 11.6 m, follow (vision) 12.1 m"}
+        {
+          "type": "file",
+          "ref": "requirements/01_hazards.sdoc:12-21"
+        },
+        {
+          "type": "file",
+          "ref": "requirements/02_system.sdoc:24-45"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T044546Z-campaign-loop",
+          "note": "orbit (vision) range_min 11.6 m, follow (vision) 12.1 m"
+        }
       ],
       "recommendation": "Generalise SYS-02: 'In every guidance mode the pursuer shall not come closer than D_mode to the target', with D for approach 3.0 m and for follow/orbit a value tied to their nominal range (e.g. 8 m), and add loop criteria per mode.",
-      "challenge": {"status": "survived", "note": "Checked SYS-03, SYS-06 and the subsystem requirements for a distance bound in other modes: none."}
+      "challenge": {
+        "status": "survived",
+        "note": "Checked SYS-03, SYS-06 and the subsystem requirements for a distance bound in other modes: none."
+      }
     },
     {
-      "id": "F-006", "title": "SYS-06 does not state the intruder it must cope with",
-      "severity": "medium", "category": "missing-condition",
+      "id": "F-006",
+      "title": "SYS-06 does not state the intruder it must cope with",
+      "severity": "medium",
+      "category": "missing-condition",
       "claim": "SYS-06 sets the 30 m separation without bounding the intruder's speed or closing rate, yet no separation law can hold against an intruder faster than the pursuer, and the '5 s' exclusion reflects the test's start inside the minimum rather than an operational need.",
-      "subjects": ["SYS-06"],
+      "subjects": [
+        "SYS-06"
+      ],
       "evidence": [
-        {"type": "file", "ref": "requirements/02_system.sdoc:99-116"},
-        {"type": "file", "ref": "src/drone_track/control/loop.py:32", "note": "PURSUER_LIMITS 30 m/s, 10 m/s^2"}
+        {
+          "type": "file",
+          "ref": "requirements/02_system.sdoc:99-116"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/control/loop.py:32",
+          "note": "PURSUER_LIMITS 30 m/s, 10 m/s^2",
+          "quote": "PURSUER_LIMITS = {\"max_speed\": 30.0"
+        }
       ],
       "recommendation": "Rewrite: 'For intruders closing at up to V m/s (V below the pursuer's 30 m/s), in separation mode the system shall keep the intruder beyond 30 m for at least 99% of the time once separation has first been achieved.'",
-      "challenge": {"status": "survived", "note": "Checked whether CTL-02 covers it: CTL-02 compares pursuer limits with the scenario targets, not with intruders in separation mode."}
+      "challenge": {
+        "status": "survived",
+        "note": "Checked whether CTL-02 covers it: CTL-02 compares pursuer limits with the scenario targets, not with intruders in separation mode."
+      }
     },
     {
-      "id": "F-007", "title": "CTL-03, EST-02 and EST-03 lack measurable criteria",
-      "severity": "medium", "category": "untestable",
+      "id": "F-007",
+      "title": "CTL-03, EST-02 and EST-03 lack measurable criteria",
+      "severity": "medium",
+      "category": "untestable",
       "claim": "CTL-03 ('enough to cover the gimbal lag'), EST-02 ('shall not understate') and EST-03 ('inconsistent with its prediction') each rely on an undefined quantity, so their linked tests define the requirement instead of verifying it.",
-      "subjects": ["CTL-03", "EST-02", "EST-03"],
+      "subjects": [
+        "CTL-03",
+        "EST-02",
+        "EST-03"
+      ],
       "evidence": [
-        {"type": "file", "ref": "requirements/03_subsystem.sdoc:237-255"},
-        {"type": "file", "ref": "requirements/03_subsystem.sdoc:148-178"},
-        {"type": "file", "ref": "src/drone_track/estimate/filter.py:36", "note": "the outlier gate exists in code: chi2 16.3, 99.9%"}
+        {
+          "type": "file",
+          "ref": "requirements/03_subsystem.sdoc:237-255"
+        },
+        {
+          "type": "file",
+          "ref": "requirements/03_subsystem.sdoc:148-178"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/estimate/filter.py:36",
+          "note": "the outlier gate exists in code: chi2 16.3, 99.9%",
+          "quote": "gate_chi2: float = 16.3"
+        }
       ],
       "recommendation": "EST-03: 'reject a measurement whose normalised innovation exceeds the 99.9% chi-square gate (3 dof)'. EST-02: 'the depth error shall lie within the reported 2-sigma bound in at least 90% of frames per scenario'. CTL-03: state the residual pointing error allowed at a given target angular rate.",
-      "challenge": {"status": "survived", "note": "A reviewer could accept the tests as the definition, but then the requirement adds nothing; the code already contains the numbers to state."}
+      "challenge": {
+        "status": "survived",
+        "note": "A reviewer could accept the tests as the definition, but then the requirement adds nothing; the code already contains the numbers to state."
+      }
     },
     {
-      "id": "F-008", "title": "No containment or minimum-altitude requirement",
-      "severity": "medium", "category": "missing-requirement",
+      "id": "F-008",
+      "title": "No containment or minimum-altitude requirement",
+      "severity": "medium",
+      "category": "missing-requirement",
       "claim": "A pursuer that follows its target has nothing bounding where it goes: the case has no hazard or requirement for leaving an operational volume or descending toward the ground, two hazard categories of the uas domain pack.",
       "subjects": [],
       "evidence": [
-        {"type": "file", "ref": "requirements/01_hazards.sdoc:12-53", "note": "the five hazards: none on containment or ground impact"},
-        {"type": "file", "ref": "src/drone_track/control/guidance.py:320", "note": "approach sets its goal relative to the target only"}
+        {
+          "type": "file",
+          "ref": "requirements/01_hazards.sdoc:12-53",
+          "note": "the five hazards: none on containment or ground impact"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/control/guidance.py:320",
+          "note": "approach sets its goal relative to the target only",
+          "quote": "desired = est.position + d * a.hold_distance"
+        },
+        {
+          "type": "file",
+          "ref": "domains/uas/pack.toml",
+          "quote": "flyaway / loss of containment (leaving the operational volume)",
+          "note": "uas domain pack hazard category"
+        }
       ],
       "recommendation": "Add HAZ-06 'Flyaway or ground impact while following' and a mitigation such as 'Guidance shall not command positions outside a configured volume or below a minimum altitude, whatever the target does', verified by a scenario where the target descends or leaves the volume.",
-      "challenge": {"status": "survived", "note": "Searched src/ for geofence, altitude or bound checks on commands: none."}
+      "challenge": {
+        "status": "survived",
+        "note": "Searched src/ for geofence, altitude or bound checks on commands: none."
+      }
     }
   ]
 }

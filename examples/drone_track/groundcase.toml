@@ -35,3 +35,7 @@ estimate_minutes = 4
 command = "/workspace/.venv/bin/drone-eval loop --out {out}"
 output = "loop.json"
 estimate_minutes = 15
+
+# Findings may also cite files in the Groundcase repository itself, such as domain packs.
+[citations]
+extra_roots = ["../.."]

@@ -115,6 +115,10 @@ loop / * (vision) / in_view >= 0.99
 Checked against the campaign's JSON result (`{row: {metric: value}}`). A glob that matches no
 rows is an error, never a pass.
 
+Design campaign rows around the conditions your requirements name. If a campaign pools
+scenarios into one row per mode, no criterion can target a single scenario ("separation
+against fast intruders"); give such conditions their own rows or their own campaign.
+
 ### Gaps
 
 | Code | Meaning |

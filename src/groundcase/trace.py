@@ -51,6 +51,7 @@ class Trace:
     case_dir: str
     system: str
     system_root: str
+    citation_roots: list[str]
     head: str | None
     dirty_paths: list[str]
     requirements_fingerprint: str
@@ -383,6 +384,7 @@ def build(case: Case) -> Trace:
     root = case.system_root
     return Trace(
         case_dir=str(case.dir), system=case.system_name, system_root=str(root),
+        citation_roots=[str(r) for r in case.citation_roots],
         head=git.head(root) if fresh.is_repo else None,
         dirty_paths=git.dirty_paths(root) if fresh.is_repo else [],
         requirements_fingerprint=strictdoc.fingerprint(case.requirement_paths),
@@ -395,23 +397,44 @@ def item_by_uid(trace: Trace) -> dict[str, Item]:
     return {i.uid: i for i in trace.items}
 
 
-def resolve_file_ref(trace: Trace, ref: str) -> str | None:
-    """Check a ``path[:line[-line]]`` citation. Returns an error message, or None if valid."""
+def _norm(text: str) -> str:
+    return " ".join(text.split())
+
+
+def resolve_file_ref(trace: Trace, ref: str, quote: str | None = None) -> str | None:
+    """Check a ``path[:line[-line]]`` citation. Returns an error message, or None if valid.
+
+    With ``quote``, the quoted text (whitespace-insensitive) must appear within the cited
+    lines, or anywhere in the file when no lines are given. Line numbers drift as code
+    changes; a quote makes a stale citation fail instead of silently pointing elsewhere.
+    """
     path, _, lines = ref.partition(":")
-    for base in (Path(trace.system_root), Path(trace.case_dir)):
+    bases = [Path(trace.system_root), Path(trace.case_dir), *map(Path, trace.citation_roots)]
+    for base in bases:
         f = base / path
         if f.is_file():
             break
     else:
-        return f"file {path!r} not found in the system root or the case folder"
-    if not lines:
-        return None
-    try:
-        a, _, b = lines.partition("-")
-        lo, hi = int(a), int(b or a)
-    except ValueError:
-        return f"bad line range {lines!r}"
-    n = sum(1 for _ in f.open(errors="replace"))
-    if not (1 <= lo <= hi <= n):
-        return f"{path} has {n} lines; {lines} is out of range"
+        where = "the system root, the case folder" + (" or the extra citation roots" if trace.citation_roots else "")
+        return f"file {path!r} not found in {where}"
+    text = f.read_text(errors="replace").splitlines()
+    n = len(text)
+    lo, hi = 1, n
+    if lines:
+        try:
+            a, _, b = lines.partition("-")
+            lo, hi = int(a), int(b or a)
+        except ValueError:
+            return f"bad line range {lines!r}"
+        if not (1 <= lo <= hi <= n):
+            return f"{path} has {n} lines; {lines} is out of range"
+    if quote:
+        q = _norm(quote)
+        if not q:
+            return "empty quote"
+        if q not in _norm(" ".join(text[lo - 1:hi])):
+            found = [i + 1 for i in range(n) if q in _norm(" ".join(text[i:i + max(hi - lo + 1, 1)]))]
+            hint = (f"; it appears at line {found[0]}" + (f" (and {len(found) - 1} more)" if len(found) > 1 else "")
+                    if found else "; it does not appear anywhere in the file")
+            return f"quote {quote!r} not found at {ref}{hint}"
     return None

@@ -18,7 +18,8 @@ apply a specific finding.
    groundcase trace --all             # structural gaps already found (ORPHAN, UNMITIGATED_HAZARD, ...)
    ```
    If the case declares a `domain`, read `domains/<domain>/pack.toml` in the Groundcase
-   repository for that domain's hazard categories and standards references.
+   repository for that domain's hazard categories and standards references. Findings can cite
+   it when the case lists the Groundcase repository under `[citations] extra_roots`.
 
 2. **Check each requirement** against these rules (adapted from the INCOSE Guide to Writing Requirements):
    - **Singular:** one "shall" per requirement. Split compound requirements.
@@ -43,6 +44,8 @@ apply a specific finding.
    For wording problems, put the proposed rewrite in `recommendation`. Cite the requirement's
    source line as a `file` reference (for example `requirements/02_system.sdoc:41-58`) and
    any code or test that shows the problem.
+   Give every `file` citation into code a `quote`: a short, distinctive fragment of the
+   cited lines. Validation then fails, and says where the text went, if the code has moved.
 
 5. **Challenge** each finding: would a competent reviewer reasonably read the requirement
    your way? Is the "missing" condition stated elsewhere, in a parent or the document text?
