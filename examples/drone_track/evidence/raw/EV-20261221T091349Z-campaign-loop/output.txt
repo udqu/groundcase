@@ -1,0 +1,12 @@
+| scenario | runs | runs held | in view | worst edge margin px | range m | off station m | closest m | position err m | inside min distance | lowest m | furthest from home m |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| follow (vision) | 12 | 100% | 100.0% | 243 | 19.9 | 3.6 | 12.1 | 1.72 | 0.0% | 29.2 | 230 |
+| follow (oracle) | 12 | 100% | 100.0% | 236 | 19.0 | 1.9 | 14.2 | 1.77 | 0.0% | 29.0 | 229 |
+| orbit (vision) | 12 | 100% | 100.0% | 232 | 20.9 | 4.3 | 11.6 | 1.67 | 0.0% | 28.8 | 256 |
+| orbit (oracle) | 12 | 100% | 100.0% | 228 | 21.2 | 2.2 | 13.7 | 1.80 | 0.0% | 28.9 | 256 |
+| approach (vision) | 12 | 100% | 100.0% | 215 | 9.9 | 2.1 | 3.6 | 1.20 | 0.0% | 29.6 | 233 |
+| approach (oracle) | 12 | 100% | 100.0% | 118 | 8.7 | 0.8 | 6.3 | 1.23 | 0.0% | 29.5 | 233 |
+| separate (vision) | 12 | 100% | 100.0% | 236 | 46.3 | 16.3 | 20.2 | 2.69 | 0.1% | 10.0 | 253 |
+| separate (oracle) | 12 | 100% | 100.0% | 223 | 40.6 | 10.6 | 20.2 | 3.09 | 0.0% | 15.4 | 245 |
+
+3 seeds x 20 s per scenario (baseline, figure8, shaky, birds), 934s total

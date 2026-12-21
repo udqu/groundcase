@@ -248,3 +248,11 @@ def test_extra_citation_roots_make_shared_files_citable(mini, tmp_path):
     cfg.write_text(cfg.read_text() + '\n[citations]\nextra_roots = ["../shared"]\n')
     from groundcase.config import load_case
     assert validate_findings(doc, build(load_case(mini.dir)), set()) == []
+
+
+def test_a_moved_quote_points_at_its_line_even_for_a_multi_line_citation(mini):
+    (mini.system_root / "src" / "brake.py").write_text("\n" * 10 + "def brake(x):\n    return min(x, 1.0)\n")
+    doc = _findings(("file", "src/brake.py:1-5"))
+    doc["findings"][0]["evidence"][0]["quote"] = "return min(x, 1.0)"
+    errs = validate_findings(doc, build(mini), set())
+    assert any("appears at line 12" in e and "more" not in e for e in errs), errs

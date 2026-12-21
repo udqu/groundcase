@@ -5,7 +5,7 @@
     "skill_version": "0.1.0",
     "model": "claude-opus-5-5"
   },
-  "scope": "The 23 drone_track requirements at commit bcdb1e4 (clean tree), with test run EV-20261221T064223Z-tests and six campaigns executed under Groundcase, including 40-flight approach and 15 m/s intruder campaigns.",
+  "scope": "The 24 drone_track requirements at commit a344051 (clean tree), with test run EV-20261221T095552Z-tests and eight campaigns executed under Groundcase, including containment (dive, depart) campaigns.",
   "assumptions": [
     "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner."
   ],

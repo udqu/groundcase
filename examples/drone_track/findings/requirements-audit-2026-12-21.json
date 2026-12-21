@@ -26,7 +26,7 @@
         },
         {
           "type": "file",
-          "ref": "src/drone_track/evaluate.py:252-259",
+          "ref": "src/drone_track/evaluate.py:254-261",
           "note": "med = np.median; range_filtered = med(rng_rel)",
           "quote": "\"range_filtered\": med(a[\"rng_rel\"])"
         }
@@ -241,7 +241,7 @@
         },
         {
           "type": "file",
-          "ref": "src/drone_track/control/guidance.py:324",
+          "ref": "src/drone_track/control/guidance.py:392",
           "note": "approach sets its goal relative to the target only",
           "quote": "desired = est.position + d * a.hold_distance"
         },

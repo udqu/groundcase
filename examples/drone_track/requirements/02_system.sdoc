@@ -184,3 +184,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: HAZ-02
   ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SYS-10
+TIER: System
+VERIFICATION: Test, Simulation
+TITLE: Stay inside the operational volume
+STATEMENT: >>>
+In every guidance mode, whatever the target does, the pursuer shall stay above 10 m altitude, below 120 m, and within 500 m horizontally of its start point (0.5 m tolerance), and shall keep the target in view while held at a boundary.
+<<<
+ACCEPTANCE: >>>
+loop-dive / * (vision) / alt_min >= 9.5
+loop-dive / * (vision) / in_view >= 0.99
+loop-depart / * (vision) / radius_max <= 500.5
+loop-depart / * (vision) / alt_min >= 9.5
+loop-depart / * (vision) / alt_max <= 120.5
+loop-depart / * (vision) / in_view >= 0.99
+<<<
+IMPLEMENTED_IN: >>>
+src/drone_track/control/guidance.py
+<<<
+RATIONALE: >>>
+Owner decision, 2026-12-21: 10 m floor, 120 m ceiling (the common small-UAS height limit), 500 m radius; at a boundary, stop and keep watching rather than hover or return.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HAZ-06
+  ROLE: Mitigates

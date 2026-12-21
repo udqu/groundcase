@@ -1,0 +1,6 @@
+| scenario | runs | runs held | in view | worst edge margin px | range m | off station m | closest m | position err m | inside min distance | lowest m | furthest from home m |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| separate (vision) | 8 | 100% | 100.0% | 253 | 53.3 | 23.3 | 20.2 | 5.48 | 0.0% | 10.0 | 268 |
+| separate (oracle) | 8 | 100% | 100.0% | 247 | 58.3 | 28.3 | 20.2 | 6.46 | 0.0% | 10.0 | 263 |
+
+8 seeds x 20 s per scenario (intruder-15), 148s total

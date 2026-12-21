@@ -60,5 +60,5 @@ The pursuer follows its target out of the operational volume or down toward the 
 <<<
 SEVERITY: Hazardous
 RATIONALE: >>>
-Added from requirements audit F-008 (uas domain pack categories: flyaway / loss of containment, ground impact). No mitigation exists yet; it needs a guidance feature (volume and minimum-altitude limits) before a requirement can be verified.
+Added from requirements audit F-008 (uas domain pack categories: flyaway / loss of containment, ground impact). Mitigated by SYS-10 (containment volume and minimum altitude in guidance).
 <<<

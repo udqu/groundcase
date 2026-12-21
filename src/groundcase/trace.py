@@ -433,7 +433,12 @@ def resolve_file_ref(trace: Trace, ref: str, quote: str | None = None) -> str | 
         if not q:
             return "empty quote"
         if q not in _norm(" ".join(text[lo - 1:hi])):
-            found = [i + 1 for i in range(n) if q in _norm(" ".join(text[i:i + max(hi - lo + 1, 1)]))]
+            # Point at the line that holds the text; fall back to the first window of
+            # the cited size only for quotes that span several lines.
+            found = [i + 1 for i in range(n) if q in _norm(text[i])]
+            if not found:
+                w = max(hi - lo + 1, 2)
+                found = [i + 1 for i in range(n) if q in _norm(" ".join(text[i:i + w]))][:1]
             hint = (f"; it appears at line {found[0]}" + (f" (and {len(found) - 1} more)" if len(found) > 1 else "")
                     if found else "; it does not appear anywhere in the file")
             return f"quote {quote!r} not found at {ref}{hint}"
