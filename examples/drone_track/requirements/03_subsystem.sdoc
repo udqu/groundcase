@@ -160,7 +160,7 @@ IMPLEMENTED_IN: >>>
 src/drone_track/estimate/filter.py
 <<<
 RATIONALE: >>>
-Draft threshold from requirements audit F-007, set before the metric existed. An honest Gaussian filter would reach about 95%; 90% allows for correlated range errors. To be confirmed by the owner.
+Owner decision, 2026-12-21; threshold proposed by requirements audit F-007, set before the metric existed. An honest Gaussian filter would reach about 95%; 90% allows for correlated range errors.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -256,7 +256,7 @@ IMPLEMENTED_IN: >>>
 src/drone_track/control/guidance.py
 <<<
 RATIONALE: >>>
-Draft threshold (requirements audit F-007): 100 px is about 37% of the half image height (270 px), room for an unexpected manoeuvre before the target leaves the frame. To be confirmed by the owner.
+Owner decision, 2026-12-21; threshold proposed by requirements audit F-007: 100 px is about 37% of the half image height (270 px), room for an unexpected manoeuvre before the target leaves the frame.
 <<<
 RELATIONS:
 - TYPE: Parent
