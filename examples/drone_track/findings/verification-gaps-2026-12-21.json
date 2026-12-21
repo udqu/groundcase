@@ -1,0 +1,191 @@
+{
+  "schema": "groundcase/findings/v1",
+  "produced_by": {
+    "skill": "verification-gaps",
+    "skill_version": "0.1.0",
+    "model": "claude-opus-5-5"
+  },
+  "scope": "The 21 drone_track requirements at commit 941c37f (clean tree), after the CTL-01 and SYS-06 fixes and the DET-02 evaluation change, with test run EV-20261221T050107Z-tests and four campaigns executed under Groundcase.",
+  "assumptions": [
+    "Requirement thresholds were drafted from README figures and have not been confirmed by the system's owner."
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "SYS-06 now passes; its remaining violations come from range read long",
+      "severity": "medium",
+      "category": "weak-verification",
+      "claim": "After the closing-speed fix SYS-06 passes (0.1% inside 30 m against a 1% limit), but the only remaining violation happened while the range estimate read about 5 m long, a failure mode the closing-speed bound does not cover and no test exercises.",
+      "subjects": [
+        "SYS-06"
+      ],
+      "evidence": [
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T044546Z-campaign-loop",
+          "note": "separate (vision) too_close 0.001"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/control/guidance.py:374-391",
+          "note": "_limit_closing uses range - trigger, so a long range reading loosens the bound"
+        },
+        {
+          "type": "test",
+          "ref": "tests/test_control.py::test_separate_does_not_charge_an_intruder_it_wrongly_believes_is_fleeing"
+        }
+      ],
+      "recommendation": "Add a test with a range estimate biased long, and consider shrinking the braking room by the filter's along-ray uncertainty (range - trigger - k*sigma_along).",
+      "challenge": {
+        "status": "survived",
+        "note": "Diagnostic over the 12 runs: the six violating frames had estimated range 35.2 m against 30.0 m true; authority was 0.97, so the law was not backing off."
+      }
+    },
+    {
+      "id": "F-002",
+      "title": "EST-04's tests do not check the 2 s prediction against 3 m",
+      "severity": "high",
+      "category": "weak-verification",
+      "claim": "Neither test linked to EST-04 asserts a 3.0 m bound on the 2 s prediction across the line of sight: one only requires beating a stationary guess by 30%, and the other measures the current position estimate, not the prediction.",
+      "subjects": [
+        "EST-04"
+      ],
+      "evidence": [
+        {
+          "type": "file",
+          "ref": "tests/test_estimate.py:162-175",
+          "note": "asserts median(predicted) < 0.7 * median(moved)"
+        },
+        {
+          "type": "file",
+          "ref": "tests/test_estimate.py:187-200",
+          "note": "uses e.position, not e.path"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T044325Z-campaign-estimate"
+        }
+      ],
+      "recommendation": "Treat the campaign criterion (now passing on executed evidence) as the primary verification, and change the second test to check the predicted path, not the current position.",
+      "challenge": {
+        "status": "revised",
+        "note": "First claimed EST-04 was unverified; the estimate campaign criterion does measure the right quantity, so the finding is narrowed to the tests."
+      }
+    },
+    {
+      "id": "F-003",
+      "title": "SYS-02 passes with only 0.6 m margin",
+      "severity": "high",
+      "category": "weak-verification",
+      "claim": "SYS-02's closest-approach criterion passes at 3.6 m against a 3.0 m limit, the minimum over 12 runs (4 scenarios x 3 seeds); with the true-state bound at 6.3 m, estimation error consumes most of the margin, and 12 runs are too few to show the limit holds.",
+      "subjects": [
+        "SYS-02"
+      ],
+      "evidence": [
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T044546Z-campaign-loop"
+        },
+        {
+          "type": "file",
+          "ref": "tests/test_control.py:222-231",
+          "note": "single-seed closed-loop test asserts range_min > 4.0"
+        }
+      ],
+      "recommendation": "Run the approach mode over more seeds and report the per-run minimum distribution, not only the overall minimum.",
+      "challenge": {
+        "status": "revised",
+        "note": "Re-run under Groundcase reproduced 3.601 m exactly, so the earlier provenance concern is resolved; the margin concern stands."
+      }
+    },
+    {
+      "id": "F-004",
+      "title": "Range filtering makes EST-01 worse at close range",
+      "severity": "medium",
+      "category": "failing-evidence",
+      "claim": "EST-01 fails only in near-8m (10.35%), where the filtered range error exceeds the raw measurement's (9.0%); the filter cannot beat its own input at close range.",
+      "subjects": [
+        "EST-01"
+      ],
+      "evidence": [
+        {
+          "type": "gap",
+          "ref": "FAILING:EST-01"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T044325Z-campaign-estimate",
+          "note": "near-8m: range_raw 0.087, range_filtered 0.104"
+        },
+        {
+          "type": "file",
+          "ref": "src/drone_track/estimate/pipeline.py:101-109"
+        }
+      ],
+      "recommendation": "Run a filter-consistency study (NEES/NIS per axis) at close range. Ruled out so far: bias (filtered bias about 0%), lag (no correlation with range rate), motion model and process noise (CV/CA, jerk 3-12: 10.0-10.6%), range-correlation inflation (0.5 s to 0 s: 10.7% to 10.0%), and coasting frames (the error is on measured frames).",
+      "challenge": {
+        "status": "revised",
+        "note": "Earlier draft blamed the filter's smoothing on figure8 too; in the executed evidence only near-8m exceeds 10%, so the claim is narrowed to close range."
+      }
+    },
+    {
+      "id": "F-005",
+      "title": "Close-range duplicates make the tracker hesitate 10% of the time",
+      "severity": "low",
+      "category": "other",
+      "claim": "DET-02 now passes because duplicate blobs on the target are reported separately (0.10 per frame at 8 m), but those duplicates leave the tracker ambiguous in 10% of near-8m frames, holding its prediction instead of measuring.",
+      "subjects": [
+        "DET-02",
+        "TRK-03"
+      ],
+      "evidence": [
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T043739Z-campaign-detect",
+          "note": "near-8m dup_per_frame 0.10, fp_per_frame 0.00"
+        },
+        {
+          "type": "evidence",
+          "ref": "EV-20261221T044050Z-campaign-track",
+          "note": "near-8m ambiguous 0.10"
+        },
+        {
+          "type": "file",
+          "ref": "tests/test_detect.py:21-22",
+          "note": "the only DET-02 test checks an empty sky"
+        }
+      ],
+      "recommendation": "Handle near-concentric overlapping candidates in the tracker (choose the one closest to the prediction rather than declaring ambiguity). A detector-side filter was tried and reverted (drone+bird blob suppressed the drone).",
+      "challenge": {
+        "status": "survived",
+        "note": "Lock retention stays 100% at near-8m, so this costs measurements, not the target; severity kept low."
+      }
+    },
+    {
+      "id": "F-007",
+      "title": "Simulator credibility is not connected to any hazard",
+      "severity": "medium",
+      "category": "derivation-gap",
+      "claim": "Every Simulation verification of a safety-related requirement depends on the simulator, yet SYS-07 mitigates no hazard and is not itself verified, so the trace rates the simulator's own evidence as not safety-related.",
+      "subjects": [
+        "SYS-07",
+        "SIM-01"
+      ],
+      "evidence": [
+        {
+          "type": "gap",
+          "ref": "NO_TEST:SYS-07"
+        },
+        {
+          "type": "file",
+          "ref": "requirements/02_system.sdoc:118-131"
+        }
+      ],
+      "recommendation": "Link SYS-07 to the hazards whose mitigations rely on simulation (HAZ-01, HAZ-02, HAZ-04), and verify it through SIM-01 plus a comparison against real or rendered footage.",
+      "challenge": {
+        "status": "survived",
+        "note": "Checked whether Groundcase propagates safety relevance through evidence dependencies: it does not, only through requirement links."
+      }
+    }
+  ]
+}

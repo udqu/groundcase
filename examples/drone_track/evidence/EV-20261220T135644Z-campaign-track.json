@@ -1,0 +1,142 @@
+{
+  "schema": "groundcase/evidence/v1",
+  "id": "EV-20261220T135644Z-campaign-track",
+  "kind": "campaign",
+  "campaign": "track",
+  "created": "2026-12-20T13:59:25+00:00",
+  "provenance": "executed",
+  "system": {
+    "name": "drone_track",
+    "commit": "e1986e55d2985e8934c2424db250f1dda9d6daa5",
+    "dirty_paths": [],
+    "dirty_sha256": {},
+    "vcs": "git"
+  },
+  "command": "/workspace/.venv/bin/drone-eval track --out /workspace/groundcase/examples/drone_track/evidence/raw/EV-20261220T135644Z-campaign-track",
+  "exit_code": 0,
+  "duration_s": 161.2,
+  "environment": {
+    "python": "3.11.2",
+    "platform": "Linux-7.0.14-linuxkit-x86_64-with-glibc2.36",
+    "groundcase": "0.1.0"
+  },
+  "requirements_fingerprint": "4b99ddd37dbd0b9cb01171595172e311c2327cae207dba43e4365e4bc8b075ab",
+  "raw": [
+    {
+      "path": "raw/EV-20261220T135644Z-campaign-track/track.json",
+      "sha256": "d9d9315065017e52f5d62b6a28efe11aeea4863088c8bd3970e6ba52daeaa4a6"
+    }
+  ],
+  "results": {
+    "baseline": {
+      "target_px": 15.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.3636207517914371,
+      "err_p95": 0.4667889273026901,
+      "ms": 5.246924996754387
+    },
+    "figure8": {
+      "target_px": 15.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.3816406875830325,
+      "err_p95": 0.4522997241580455,
+      "ms": 5.579690496233525
+    },
+    "near-8m": {
+      "target_px": 30.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.6665641842798311,
+      "err_p95": 1.6112698867370872,
+      "ms": 11.12631700016209
+    },
+    "far-50m": {
+      "target_px": 7.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.1439792144853715,
+      "err_p95": 0.22345877844466389,
+      "ms": 4.871616998570971
+    },
+    "far-80m": {
+      "target_px": 5.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.08514338809047961,
+      "err_p95": 0.15650278149317776,
+      "ms": 4.806929500773549
+    },
+    "shaky": {
+      "target_px": 15.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.3652747459364997,
+      "err_p95": 0.4784400379527489,
+      "ms": 5.1346200016268995
+    },
+    "noisy": {
+      "target_px": 15.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.36432220325197917,
+      "err_p95": 0.4703997789169403,
+      "ms": 5.40309200368938
+    },
+    "ground-bg": {
+      "target_px": 10.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.13124188015277835,
+      "err_p95": 0.25301264721381034,
+      "ms": 4.543809500319185
+    },
+    "birds": {
+      "target_px": 15.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0,
+      "swaps": 0,
+      "err_med": 0.36646489730481174,
+      "err_p95": 0.4749433919189296,
+      "ms": 4.863639500399586
+    },
+    "hard": {
+      "target_px": 7.0,
+      "on_target": 1.0,
+      "wrong": 0.0,
+      "lost": 0.0,
+      "ambiguous": 0.0011111111111111111,
+      "swaps": 0,
+      "err_med": 0.14607550733311403,
+      "err_p95": 0.23435617282837523,
+      "ms": 4.375455500849057
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "follow (vision)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 242.63394432539948,
+    "range": 19.858861917106708,
+    "range_dev": 3.5514609727120803,
+    "range_min": 12.125419357016368,
+    "pos_err": 1.7244757153863786,
+    "too_close": 0.0
+  },
+  "follow (oracle)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 235.8848894310653,
+    "range": 18.952520082716394,
+    "range_dev": 1.8863881266550884,
+    "range_min": 14.243085372780156,
+    "pos_err": 1.774112668607389,
+    "too_close": 0.0
+  },
+  "orbit (vision)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 231.563133173979,
+    "range": 20.899223856851165,
+    "range_dev": 4.284380693298961,
+    "range_min": 11.646576265390184,
+    "pos_err": 1.666095428562283,
+    "too_close": 0.0
+  },
+  "orbit (oracle)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 228.00481938241688,
+    "range": 21.15558048116985,
+    "range_dev": 2.1854090325756665,
+    "range_min": 13.717191540617524,
+    "pos_err": 1.7958382135436421,
+    "too_close": 0.0
+  },
+  "approach (vision)": {
+    "runs": 12,
+    "held": 0.9166666666666666,
+    "in_view": 0.9955555555555556,
+    "edge_margin": 121.89561938278133,
+    "range": 10.07038628088635,
+    "range_dev": 2.2771812172588923,
+    "range_min": 3.349447616266852,
+    "pos_err": 1.2849379896073805,
+    "too_close": 0.0
+  },
+  "approach (oracle)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 118.24039755328789,
+    "range": 8.664785561768966,
+    "range_dev": 0.8384326888352147,
+    "range_min": 6.300979806030407,
+    "pos_err": 1.2264119732118426,
+    "too_close": 0.0
+  },
+  "separate (vision)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 235.50695481345306,
+    "range": 46.2685034765492,
+    "range_dev": 16.268503476549196,
+    "range_min": 20.214965419115963,
+    "pos_err": 2.7147510033907656,
+    "too_close": 0.0011135857461024498
+  },
+  "separate (oracle)": {
+    "runs": 12,
+    "held": 1.0,
+    "in_view": 1.0,
+    "edge_margin": 222.5658509544952,
+    "range": 40.60921069633832,
+    "range_dev": 10.60921069633832,
+    "range_min": 20.223748416156685,
+    "pos_err": 3.086822419183764,
+    "too_close": 0.0
+  }
+}

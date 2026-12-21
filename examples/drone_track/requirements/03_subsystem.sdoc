@@ -31,13 +31,16 @@ TIER: Subsystem
 VERIFICATION: Test, Simulation
 TITLE: False detections
 STATEMENT: >>>
-The detector shall report no more than 0.05 false positives per frame, birds excluded, in any scenario of the evaluation suite.
+The detector shall report no more than 0.05 false positives per frame in any scenario of the evaluation suite, where a false positive is a detection on neither the target nor a distractor.
 <<<
 ACCEPTANCE: >>>
 detect / * / fp_per_frame <= 0.05
 <<<
 IMPLEMENTED_IN: >>>
 src/drone_track/detect/blob.py
+<<<
+RATIONALE: >>>
+Duplicate blobs on the target (a close drone splitting into body and rotors) and detections on birds are reported separately: both are resolved by the tracker, which knows where the target should be. A detector-side duplicate filter was tried and reverted: it let a drone+bird blob suppress the drone-only detection, and the tracker followed the bird.
 <<<
 RELATIONS:
 - TYPE: Parent
