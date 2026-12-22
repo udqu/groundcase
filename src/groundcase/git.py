@@ -32,6 +32,14 @@ def is_repo(root: Path) -> bool:
         return False
 
 
+def is_shallow(root: Path) -> bool:
+    """True in a shallow clone (CI checkouts default to one), where old commits are missing."""
+    try:
+        return _git(root, "rev-parse", "--is-shallow-repository").strip() == "true"
+    except RuntimeError:
+        return False
+
+
 def head(root: Path) -> str | None:
     try:
         return _git(root, "rev-parse", "HEAD").strip()

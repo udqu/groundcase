@@ -286,3 +286,15 @@ def test_a_system_in_a_subfolder_of_a_repository_is_traced_correctly(tmp_path):
     tr = build(case)
     assert "STALE_EVIDENCE" in gap_codes(tr, "REQ-2")
     assert "src/brake.py" in next(g for g in tr.gaps if g.code == "STALE_EVIDENCE").message
+
+
+def test_a_shallow_clone_names_itself_as_the_reason_evidence_is_stale(mini):
+    evidence.run_tests(mini)
+    (mini.system_root / "README").write_text("later commit\n")
+    commit_all(mini.system_root)
+    full = mini.system_root.with_name("system-full")
+    mini.system_root.rename(full)                    # the case still points at ../system
+    subprocess.run(["git", "clone", "-q", "--depth", "1", full.as_uri(), str(mini.system_root)],
+                   check=True, capture_output=True)
+    stale = next(g for g in build(mini).gaps if g.code == "STALE_EVIDENCE")
+    assert "shallow clone" in stale.message and "fetch-depth: 0" in stale.message

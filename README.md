@@ -1,5 +1,7 @@
 # Groundcase
 
+[![CI](https://github.com/udqu/groundcase/actions/workflows/ci.yml/badge.svg)](https://github.com/udqu/groundcase/actions/workflows/ci.yml)
+
 **Requirements-to-evidence traceability, and AI agent skills, for engineering autonomous systems.**
 
 Groundcase answers one question with evidence instead of opinion:

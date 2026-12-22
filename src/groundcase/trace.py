@@ -148,6 +148,9 @@ class _Freshness:
             return None
         changed = self.changed_files(rec)
         if changed is None:
+            if git.is_shallow(self.root):
+                return ("the commit it ran on is not in this shallow clone; fetch the full "
+                        "history (in GitHub Actions: actions/checkout with fetch-depth: 0)")
             return "the commit it ran on is unknown"
         # A file that was uncommitted when the evidence ran is unchanged since if its
         # content still hashes the same.
