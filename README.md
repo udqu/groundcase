@@ -68,6 +68,29 @@ groundcase decide AS-...           # a human records a decision (interactive onl
 Then, in Claude Code from this folder, ask for example *"which requirements aren't adequately
 verified?"*. The [verification-gaps](skills/verification-gaps/SKILL.md) skill picks it up.
 
+## In CI (GitHub Actions)
+
+The repository is also a GitHub Action. It traces the case, puts the full report in the job
+summary, and fails the job when gaps of the chosen severity appear:
+
+```yaml
+jobs:
+  groundcase:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # staleness checks need history; a shallow clone makes all evidence stale
+      - uses: udqu/groundcase@main   # pin a release tag once one is published
+        with:
+          case: assurance         # folder holding groundcase.toml
+          fail-on: high           # high | medium | low | info | none (report only)
+          verify: "false"         # "true" runs the system's tests first (install its dependencies before)
+```
+
+Outputs: `high`, `medium`, `low` and `info` (gap counts), `report` (Markdown) and `json`
+(the trace). Commit the case's `evidence/` folder so the gate sees what was recorded.
+
 ## Concepts
 
 ### A case

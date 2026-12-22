@@ -1,0 +1,100 @@
+name: Groundcase gate
+description: Trace requirements to tests and simulation evidence, and fail the job when gaps of a chosen severity appear.
+author: The Groundcase Authors
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  case:
+    description: Path to the case folder (the one holding groundcase.toml), relative to the workspace.
+    default: "."
+  fail-on:
+    description: Fail when any gap is at least this severe. One of high, medium, low, info, or none to only report.
+    default: high
+  verify:
+    description: >-
+      Run `groundcase verify` first, so the system's tests are run and recorded as evidence for this
+      commit. Install the system's own dependencies in an earlier step.
+    default: "false"
+  python-version:
+    description: Python to set up for Groundcase (3.11 or later). Leave empty to use the Python already on PATH.
+    default: "3.12"
+
+outputs:
+  high:
+    description: Number of high-severity gaps.
+    value: ${{ steps.trace.outputs.high }}
+  medium:
+    description: Number of medium-severity gaps.
+    value: ${{ steps.trace.outputs.medium }}
+  low:
+    description: Number of low-severity gaps.
+    value: ${{ steps.trace.outputs.low }}
+  info:
+    description: Number of info-severity gaps.
+    value: ${{ steps.trace.outputs.info }}
+  report:
+    description: Path to the full Markdown trace report.
+    value: ${{ steps.trace.outputs.report }}
+  json:
+    description: Path to the JSON trace.
+    value: ${{ steps.trace.outputs.json }}
+
+runs:
+  using: composite
+  steps:
+    - if: inputs.python-version != ''
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install Groundcase
+      shell: bash
+      env:
+        GC_SRC: ${{ github.action_path }}
+      run: python -m pip install --quiet "$GC_SRC"
+
+    - name: Trace requirements to evidence
+      id: trace
+      shell: bash
+      env:
+        GC_CASE: ${{ inputs.case }}
+        GC_FAIL_ON: ${{ inputs.fail-on }}
+        GC_VERIFY: ${{ inputs.verify }}
+      run: |
+        set -euo pipefail
+        case "$GC_FAIL_ON" in
+          high|medium|low|info|none) ;;
+          *) echo "::error::fail-on must be high, medium, low, info or none (got '$GC_FAIL_ON')"; exit 2 ;;
+        esac
+        cd "$GC_CASE"
+
+        if [ "$GC_VERIFY" = "true" ]; then
+          groundcase verify
+        fi
+
+        report="$RUNNER_TEMP/groundcase-trace.md"
+        json="$RUNNER_TEMP/groundcase-trace.json"
+        groundcase trace --all --out "$report" > /dev/null
+        groundcase trace --json --out "$json" > /dev/null
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+
+        python - "$json" >> "$GITHUB_OUTPUT" <<'PY'
+        import json, sys
+        t = json.load(open(sys.argv[1]))
+        for sev, n in t["summary"]["gaps_by_severity"].items():
+            print(f"{sev}={n}")
+        PY
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        echo "json=$json" >> "$GITHUB_OUTPUT"
+
+        root=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["system_root"])' "$json")
+        if [ "$(git -C "$root" rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+          echo "::warning::The system is a shallow clone, so evidence from earlier commits shows as stale. Check it out with fetch-depth: 0."
+        fi
+
+        if [ "$GC_FAIL_ON" != "none" ] && ! groundcase trace --fail-on "$GC_FAIL_ON" > /dev/null; then
+          echo "::error::Groundcase found gaps of severity $GC_FAIL_ON or higher. See the job summary for the full report."
+          exit 1
+        fi

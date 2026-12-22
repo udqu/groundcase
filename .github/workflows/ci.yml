@@ -29,3 +29,48 @@ jobs:
           cache: pip
       - run: python -m pip install -e ".[test]"
       - run: python -m pytest -q
+
+  action:
+    name: action (on the tutorial's stopbot case)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up stopbot and a fresh case, as tutorial chapters 1 and 2 do
+        run: |
+          python -m pip install --quiet . pytest
+          cp -r examples/tutorial "$RUNNER_TEMP/gc"
+          cd "$RUNNER_TEMP/gc/stopbot"
+          git init -q && git add . && git -c user.name=ci -c user.email=ci@example.invalid commit -qm "stopbot"
+          cd .. && groundcase init case --system stopbot
+
+      # A fresh case has high-severity gaps, so the gate must fail.
+      - id: gate
+        uses: ./
+        continue-on-error: true
+        with:
+          case: ${{ runner.temp }}/gc/case
+          verify: "true"
+      - name: The gate failed on the high gaps
+        env:
+          OUTCOME: ${{ steps.gate.outcome }}
+          HIGH: ${{ steps.gate.outputs.high }}
+        run: |
+          echo "outcome=$OUTCOME high=$HIGH"
+          test "$OUTCOME" = failure && test "$HIGH" -gt 0
+
+      # Report-only mode never fails, and still gives the counts.
+      - id: report
+        uses: ./
+        with:
+          case: ${{ runner.temp }}/gc/case
+          fail-on: none
+      - name: Report-only mode passed and recorded the evidence
+        env:
+          HIGH: ${{ steps.report.outputs.high }}
+          JSON: ${{ steps.report.outputs.json }}
+        run: |
+          test "$HIGH" -gt 0
+          python -c 'import json,sys; assert json.load(open(sys.argv[1]))["evidence_used"], "no evidence"' "$JSON"
