@@ -1,0 +1,8 @@
+# The source distribution carries everything needed to run the test suite and read the docs.
+graft tests
+graft examples/tutorial
+graft docs
+graft domains
+graft skills
+include action.yml CONTRIBUTING.md
+global-exclude __pycache__ *.py[cod] .pytest_cache

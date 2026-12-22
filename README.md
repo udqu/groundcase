@@ -213,7 +213,7 @@ version control, ideally with signed commits.
 - More test adapters: ctest/gtest and ROS 2 `launch_testing` through JUnit XML.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
 - Automotive domain pack (ISO 26262, ISO 21448, UL 4600) with a small example case.
-- GitHub Action for the CI gate; PyPI release.
+- First PyPI release (the workflow is ready; see [docs/releasing.md](docs/releasing.md)).
 
 ## Licence
 
