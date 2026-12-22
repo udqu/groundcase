@@ -160,6 +160,15 @@ def cmd_safety_case(a) -> int:
     return 0
 
 
+def cmd_init(a) -> int:
+    from .init import create
+    written = create(Path(a.dir), Path(a.system), a.name, a.test_command)
+    for w in written:
+        print(f"wrote {w}")
+    print(f"\nnext: cd {a.dir} && groundcase trace")
+    return 0
+
+
 def cmd_grammar(a) -> int:
     dest = Path(a.dir) / GRAMMAR_FILE.name
     shutil.copy(GRAMMAR_FILE, dest)
@@ -173,6 +182,14 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--case", type=Path, default=None,
                    help="case folder (default: nearest parent with groundcase.toml)")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("init", help="create a new case for a system")
+    s.add_argument("dir", help="the new case folder")
+    s.add_argument("--system", required=True, help="path to the system's repository")
+    s.add_argument("--name", help="system name (default: the system folder's name)")
+    s.add_argument("--test-command", default="python -m pytest -q",
+                   help="command that runs the system's tests (default: %(default)s)")
+    s.set_defaults(fn=cmd_init)
 
     s = sub.add_parser("trace", help="build the trace graph and report gaps")
     s.add_argument("--json", action="store_true")
@@ -238,8 +255,8 @@ def main(argv=None) -> None:
         a.pytest_args = a.pytest_args[1:]
     try:
         sys.exit(a.fn(a))
-    except (ConfigError, StrictDocError, ValueError, FileNotFoundError, PermissionError,
-            RuntimeError) as e:
+    except (ConfigError, StrictDocError, ValueError, FileNotFoundError, FileExistsError,
+            PermissionError, RuntimeError) as e:
         print(f"{NAME}: {e}", file=sys.stderr)
         sys.exit(2)
 

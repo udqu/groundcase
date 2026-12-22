@@ -1,0 +1,153 @@
+[DOCUMENT]
+TITLE: stopbot requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: groundcase.sgra
+
+[TEXT]
+STATEMENT: >>>
+Requirements for stopbot, a warehouse robot that drives at up to 1.5 m/s and must stop before obstacles. Hazards come first; each system requirement says which hazard it mitigates; subsystem requirements derive from system requirements.
+<<<
+
+[[SECTION]]
+TITLE: Hazards
+
+[HAZARD]
+UID: HZ-1
+TITLE: Collision with an obstacle
+STATEMENT: >>>
+The robot drives into a static obstacle (shelf, pallet, wall).
+<<<
+SEVERITY: Hazardous
+
+[HAZARD]
+UID: HZ-2
+TITLE: Payload damage from harsh braking
+STATEMENT: >>>
+The robot brakes so hard that its load shifts or falls.
+<<<
+SEVERITY: Major
+
+[HAZARD]
+UID: HZ-3
+TITLE: Person stepping into the path
+STATEMENT: >>>
+A person steps out from behind a shelf into the robot's path, closer than it would normally start braking.
+<<<
+SEVERITY: Catastrophic
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: System requirements
+
+[REQUIREMENT]
+UID: SR-1
+TIER: System
+VERIFICATION: Test, Simulation
+TITLE: Stop before obstacles
+STATEMENT: >>>
+On dry and wet floors, from any speed up to 1.5 m/s, the robot shall stop at least 0.2 m before a static obstacle.
+<<<
+ACCEPTANCE: >>>
+stopbot / dry-* / margin_min >= 0.2
+stopbot / wet-* / margin_min >= 0.2
+<<<
+IMPLEMENTED_IN: >>>
+stopbot/controller.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HZ-1
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SR-2
+TIER: System
+VERIFICATION: Test, Simulation
+TITLE: Safe stop on sensor loss
+STATEMENT: >>>
+If the range sensor stops reporting, the robot shall stop without hitting an obstacle that was 1.5 m or more ahead when the sensor failed.
+<<<
+ACCEPTANCE: >>>
+stopbot / dropout-* / collisions == 0
+<<<
+IMPLEMENTED_IN: >>>
+stopbot/controller.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HZ-1
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SR-3
+TIER: System
+VERIFICATION: Test
+TITLE: Gentle braking
+STATEMENT: >>>
+The robot shall never command a deceleration above 3.0 m/s^2.
+<<<
+IMPLEMENTED_IN: >>>
+stopbot/controller.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HZ-2
+  ROLE: Mitigates
+
+[REQUIREMENT]
+UID: SR-5
+TIER: System
+VERIFICATION: Inspection
+TITLE: Speed limit
+STATEMENT: >>>
+The robot shall not drive faster than 1.5 m/s.
+<<<
+IMPLEMENTED_IN: >>>
+stopbot/controller.py
+<<<
+RATIONALE: >>>
+Lower speed means shorter stopping distances and less energy in any collision.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HZ-1
+  ROLE: Mitigates
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Subsystem requirements
+
+[REQUIREMENT]
+UID: SS-1
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Detect a silent sensor
+STATEMENT: >>>
+The controller shall declare a sensor fault no later than 0.2 s after the last range reading.
+<<<
+IMPLEMENTED_IN: >>>
+stopbot/controller.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SR-2
+
+[REQUIREMENT]
+UID: SS-2
+TIER: Subsystem
+VERIFICATION: Test
+TITLE: Brake at the stopping distance
+STATEMENT: >>>
+The controller shall start braking when the measured distance falls to the stopping distance computed from the robot's speed, the assumed floor deceleration, a 0.1 s reaction time and a 0.3 m margin.
+<<<
+IMPLEMENTED_IN: >>>
+stopbot/controller.py
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SR-1
+
+[[/SECTION]]

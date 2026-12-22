@@ -1,0 +1,44 @@
+# Domain pack: mobile ground robots (warehouse, logistics, service).
+#
+# Hazard categories, the standards a reviewer will ask about, and the dimensions
+# scenarios should span. Skills read it; the trace engine never does.
+# References are pointers for a reviewer. Using them does NOT make a case compliant.
+
+name = "ground-robot"
+title = "Mobile ground robots"
+
+hazard_categories = [
+  "collision with a static obstacle (racking, walls, pallets)",
+  "collision with a person, including one appearing suddenly from behind an occlusion",
+  "load loss or damage (harsh braking, tipping)",
+  "loss of stability (slopes, uneven or slippery floors)",
+  "loss of perception (sensor failure, dropout, blinding, reflective surfaces)",
+  "leaving the permitted area (zones, ramps, dock edges)",
+]
+
+[[references]]
+id = "ISO 3691-4"
+title = "Industrial trucks - Safety requirements and verification - Part 4: Driverless industrial trucks and their systems"
+use = "Speed and braking requirements, personnel detection, operating zones, verification by test."
+
+[[references]]
+id = "ANSI/RIA R15.08-1"
+title = "Industrial Mobile Robots - Safety Requirements - Part 1"
+use = "Requirements for industrial mobile robots operating alongside people."
+
+[[references]]
+id = "ISO 13849-1"
+title = "Safety of machinery - Safety-related parts of control systems - Part 1: General principles for design"
+use = "Performance levels for safety functions such as protective stops."
+
+[[references]]
+id = "IEC 61508"
+title = "Functional safety of electrical/electronic/programmable electronic safety-related systems"
+use = "Generic functional-safety lifecycle and safety integrity levels."
+
+[scenario_dimensions]
+speed = "each permitted speed band, including the maximum"
+floor = "dry, wet, dusty; slopes up to the permitted gradient"
+obstacle = "static, moving, appearing suddenly (pop-up), low or overhanging"
+sensing = "noise, dropout, partial occlusion, reflective or transparent obstacles"
+load = "empty, nominal, maximum, off-centre"

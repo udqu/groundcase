@@ -15,8 +15,17 @@ says, a threshold with no stated conditions, a scenario nobody has run.
 Agents prepare evidence and find gaps. **They never certify, approve or release anything.**
 Decisions are recorded only by a person, from an interactive terminal.
 
-> Status: early (v0.1). The first worked example is a vision-based sUAS pursuit system
-> ([drone_track](../drone_track)). The core is domain-neutral; domain knowledge lives in packs.
+> Status: early (v0.1). The core is domain-neutral; domain knowledge lives in packs.
+
+**New here? Start with the [tutorial](examples/tutorial/TUTORIAL.md).** In about 90 minutes it
+takes a small warehouse robot from "some requirements and some tests" to an evidence-backed
+assessment, and shows every feature along the way. Every term is in the
+[glossary](examples/tutorial/GLOSSARY.md).
+
+| Example | What it is |
+|---|---|
+| [examples/tutorial](examples/tutorial) | **stopbot**, a tiny warehouse robot built for learning: everything runs in seconds |
+| [examples/drone_track](examples/drone_track) | A vision-based drone pursuit system ([drone_track](../drone_track)) assessed for real over a week |
 
 ## Design
 
@@ -40,7 +49,8 @@ Three rules hold the design together:
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e '.[test]'
-cd examples/drone_track
+groundcase init my-case --system path/to/your/repo   # start a case for your own system
+cd examples/drone_track                              # or explore the full-size example
 
 groundcase trace                   # requirements, statuses and gaps (Markdown)
 groundcase show SYS-06             # one requirement: links, criteria, measured values, gaps
@@ -157,7 +167,9 @@ Skills use the Agent Skills format (`SKILL.md`), and all their facts come from t
 ### Domain packs
 
 [domains/uas/pack.toml](domains/uas/pack.toml) holds hazard categories, standards references
-(SORA, ASTM F3269, UL 4600, DO-330) and scenario dimensions for small UAS. Packs inform
+(SORA, ASTM F3269, UL 4600, DO-330) and scenario dimensions for small UAS;
+[domains/ground-robot/pack.toml](domains/ground-robot/pack.toml) does the same for mobile ground
+robots (ISO 3691-4, ANSI/RIA R15.08, ISO 13849, IEC 61508). Packs inform
 skills. They don't change how the core computes gaps, and referencing a standard doesn't make
 a case compliant with it.
 
@@ -176,7 +188,8 @@ version control, ideally with signed commits.
 - More requirement adapters: ReqIF import (DOORS, Polarion), Doorstop, plain YAML.
 - More test adapters: ctest/gtest and ROS 2 `launch_testing` through JUnit XML.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
-- Second domain pack (automotive: ISO 26262, ISO 21448, UL 4600) to prove the core is domain-neutral.
+- Automotive domain pack (ISO 26262, ISO 21448, UL 4600) with a small example case.
+- GitHub Action for the CI gate; PyPI release.
 
 ## Licence
 

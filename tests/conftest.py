@@ -130,6 +130,29 @@ def commit_all(root: Path, msg: str = "c") -> None:
     git(root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", msg)
 
 
+def mini_case_in(sysroot: Path, case: Path):
+    """The mini system and case at given locations, without git setup."""
+    (sysroot / "src").mkdir(parents=True)
+    (sysroot / "tests").mkdir()
+    (sysroot / "src" / "brake.py").write_text(SRC)
+    (sysroot / "tests" / "test_brake.py").write_text(TESTS)
+    (sysroot / "tests" / "conftest.py").write_text(
+        "import sys, pathlib\nsys.path.insert(0, str(pathlib.Path(__file__).parents[1] / 'src'))\n")
+    (sysroot / "pytest.ini").write_text("[pytest]\nmarkers =\n    verifies(*ids): requirement links\n")
+    (case / "requirements").mkdir(parents=True)
+    shutil.copy(GRAMMAR_FILE, case / "requirements")
+    (case / "requirements" / "mini.sdoc").write_text(REQS)
+    import os
+    (case / "groundcase.toml").write_text(textwrap.dedent(f"""\
+        [system]
+        name = "mini"
+        root = "{os.path.relpath(sysroot, case)}"
+        [verify]
+        command = "{sys.executable} -m pytest -q -p no:cacheprovider"
+        """))
+    return load_case(case)
+
+
 @pytest.fixture
 def mini(tmp_path):
     sysroot = tmp_path / "system"

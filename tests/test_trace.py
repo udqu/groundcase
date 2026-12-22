@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from conftest import commit_all, gap_codes, status, write_json
+from conftest import commit_all, gap_codes, mini_case_in, status, write_json
 from groundcase import assess, criteria, evidence
 from groundcase.findings import validate as validate_findings
 from groundcase.trace import build
@@ -256,3 +256,33 @@ def test_a_moved_quote_points_at_its_line_even_for_a_multi_line_citation(mini):
     doc["findings"][0]["evidence"][0]["quote"] = "return min(x, 1.0)"
     errs = validate_findings(doc, build(mini), set())
     assert any("appears at line 12" in e and "more" not in e for e in errs), errs
+
+
+def test_python_bytecode_caches_do_not_make_evidence_stale(mini):
+    evidence.run_tests(mini)
+    cache = mini.system_root / "src" / "__pycache__"
+    cache.mkdir(exist_ok=True)
+    (cache / "brake.cpython-311.pyc").write_bytes(b"\x00")
+    assert status(build(mini), "REQ-2") == "verified"
+
+
+def test_a_system_in_a_subfolder_of_a_repository_is_traced_correctly(tmp_path):
+    """Monorepo: git reports paths from the repository root, not the system folder."""
+    import shutil
+    from conftest import git as run_git
+    from groundcase.config import load_case
+    mono = tmp_path / "mono"
+    mono.mkdir()
+    run_git(mono, "init", "-q")
+    (mono / "other").mkdir()
+    (mono / "other" / "x.txt").write_text("x\n")
+    case = mini_case_in(mono / "robots" / "brakes", tmp_path / "case2")
+    commit_all(mono, "initial")
+    evidence.run_tests(case)
+    assert status(build(case), "REQ-2") == "verified"
+    (mono / "other" / "x.txt").write_text("changed\n")          # outside the system: irrelevant
+    assert status(build(case), "REQ-2") == "verified"
+    (mono / "robots" / "brakes" / "src" / "brake.py").write_text("def brake(x):\n    return x\n")
+    tr = build(case)
+    assert "STALE_EVIDENCE" in gap_codes(tr, "REQ-2")
+    assert "src/brake.py" in next(g for g in tr.gaps if g.code == "STALE_EVIDENCE").message
