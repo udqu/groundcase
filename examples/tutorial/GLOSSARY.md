@@ -24,7 +24,7 @@ Every term, status, gap code and command, with where you meet it in the [tutoria
 | **verifies marker** | `@pytest.mark.verifies("ID", ...)` on a test function or class, or `pytestmark = pytest.mark.verifies(...)` for a whole module. Read statically, without running tests. | ch. 4 |
 | **Unlinked test** | A test with no `verifies` marker. Listed in the trace; not an error. | ch. 3 |
 | **Campaign** | A simulation or evaluation command configured in `groundcase.toml` that writes JSON shaped `{row: {metric: value}}`. | ch. 2, 5 |
-| **Operating envelope** | The conditions requirements hold under, stated once in the requirements rather than implied by the test suite (see drone_track's case). | ch. 13 |
+| **Operating envelope** | The conditions requirements hold under, stated once in the requirements rather than implied by the test suite. | ch. 13 |
 
 ## Evidence
 

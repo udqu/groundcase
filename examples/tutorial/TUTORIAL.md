@@ -681,7 +681,5 @@ decisions.
 - **Your own system**: `groundcase init <case> --system <repo>`, add `verifies` markers to your
   tests, write requirements, configure your test command and campaigns. Design campaign result
   rows around the conditions your requirements name, so a criterion can target exactly those rows.
-- **A full-size example**: [examples/drone_track](../drone_track) is a vision-based drone pursuit
-  system assessed over a week, with real failures found, fixed, regressed and investigated.
 
 Terms used in this tutorial are collected in the [glossary](GLOSSARY.md).

@@ -7,23 +7,23 @@ Skills report findings as JSON (schema: `src/groundcase/schemas/findings.schema.
 {
   "schema": "groundcase/findings/v1",
   "produced_by": {"skill": "verification-gaps", "skill_version": "0.1.0", "model": "<exact model ID>"},
-  "scope": "All 21 requirements of drone_track at commit 0957448, evidence EV-...-tests and 4 campaigns.",
-  "assumptions": ["Campaign results imported from runs/eval reflect the current detector (unconfirmed)."],
+  "scope": "All 8 requirements of stopbot at commit 4f2c1a9, evidence EV-...-tests and EV-...-campaign-stopbot.",
+  "assumptions": ["The 1-D simulator's wet-floor friction (0.15) is representative of the warehouse floor (unconfirmed)."],
   "findings": [
     {
       "id": "F-001",
-      "title": "SYS-06 is verified only on perfect estimates",
-      "severity": "high",
+      "title": "SR-2's test checks the fault flag, not the stop",
+      "severity": "medium",
       "category": "weak-verification",
-      "claim": "The only test linked to SYS-06 flies the separation law on perfect target estimates, so it cannot show the vision-based behaviour the requirement states.",
-      "subjects": ["SYS-06"],
+      "claim": "The only test linked to SR-2 checks that a silent sensor raises the fault flag in time, but never checks that the robot then stops, which is what SR-2 requires.",
+      "subjects": ["SR-2"],
       "evidence": [
-        {"type": "file", "ref": "tests/test_control.py:166-175", "quote": "r = _fly(g, target", "note": "uses _fly(), which feeds true state"},
-        {"type": "file", "ref": "tests/test_control.py:22-24"},
-        {"type": "gap", "ref": "FAILING:SYS-06#2"}
+        {"type": "file", "ref": "tests/test_controller.py:28", "quote": "while not ctl.step(None, 1.0, 0.01).fault:"},
+        {"type": "test", "ref": "tests/test_controller.py::test_a_silent_sensor_is_detected_as_a_fault"},
+        {"type": "item", "ref": "SR-2"}
       ],
-      "recommendation": "Add a closed-loop separate test on vision.",
-      "challenge": {"status": "survived", "note": "Searched tests/ for 'separate': no closed-loop test exists."}
+      "recommendation": "Add a test that simulates a sensor dropout and asserts the robot stops short of the obstacle.",
+      "challenge": {"status": "survived", "note": "The dropout campaign does check collisions, so SR-2 is covered by simulation; the finding is about the test alone."}
     }
   ]
 }
@@ -33,11 +33,11 @@ Skills report findings as JSON (schema: `src/groundcase/schemas/findings.schema.
 
 | type | ref | resolved against |
 |---|---|---|
-| `item` | `SYS-06` | requirement or hazard IDs |
+| `item` | `SR-2` | requirement or hazard IDs |
 | `file` | `path`, `path:12` or `path:12-30` | system root, case folder, then any `[citations] extra_roots`; line range must exist, and an optional `quote` must appear in it |
 | `test` | `tests/test_x.py::test_y` | tests found by the marker scan |
 | `evidence` | `EV-...` | records in `evidence/` |
-| `gap` | `FAILING:SYS-06#2` | gaps in the *current* trace |
+| `gap` | `FAILING:SR-1#2` | gaps in the *current* trace |
 
 Each finding must cite at least one `file`, `test`, `evidence` or `gap`. A finding that cites
 only requirement IDs is an opinion, not a review.
@@ -49,8 +49,8 @@ distinctive fragment of the cited lines (whitespace is ignored). If the code mov
 fails and says where the text went:
 
 ```
-F-008: quote 'desired = est.position + d * a.hold_distance' not found at
-       src/drone_track/control/guidance.py:311; it appears at line 320
+F-001: quote 'while not ctl.step(None, 1.0, 0.01).fault:' not found at
+       tests/test_controller.py:28; it appears at line 29
 ```
 
 A case can let findings cite files outside the system and the case folder, such as Groundcase's
@@ -58,7 +58,7 @@ own domain packs:
 
 ```toml
 [citations]
-extra_roots = ["../.."]     # relative to the case folder
+extra_roots = ["../groundcase"]     # relative to the case folder
 ```
 
 ## Rules

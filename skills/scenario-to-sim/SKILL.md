@@ -20,8 +20,7 @@ the simulator unless the user asks you to apply a specific proposal.
      don't span the conditions the statement names (use the verification-gaps skill's findings if present).
 
 2. **Learn what the simulator can do.** Read the campaign commands in `groundcase.toml`, then the
-   simulator's own configuration surface (for drone_track: `SCENARIOS` in `src/drone_track/evaluate.py`,
-   `SimConfig`, and `drone-sim --help`). List the parameters you can vary and their valid ranges.
+   simulator's own configuration surface (its scenario tables, config classes and `--help`). List the parameters you can vary and their valid ranges.
    Never propose a scenario the simulator cannot express. Where it can't, write that down as a
    simulator capability gap.
 

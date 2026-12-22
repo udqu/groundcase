@@ -25,7 +25,6 @@ assessment, and shows every feature along the way. Every term is in the
 | Example | What it is |
 |---|---|
 | [examples/tutorial](examples/tutorial) | **stopbot**, a tiny warehouse robot built for learning: everything runs in seconds |
-| [examples/drone_track](examples/drone_track) | A vision-based drone pursuit system ([drone_track](../drone_track)) assessed for real over a week |
 
 ## Design
 
@@ -50,13 +49,13 @@ Three rules hold the design together:
 ```bash
 python -m venv .venv && .venv/bin/pip install -e '.[test]'
 groundcase init my-case --system path/to/your/repo   # start a case for your own system
-cd examples/drone_track                              # or explore the full-size example
+cd my-case
 
 groundcase trace                   # requirements, statuses and gaps (Markdown)
-groundcase show SYS-06             # one requirement: links, criteria, measured values, gaps
-groundcase verify                  # run the system's tests, record evidence (~5 min here)
-groundcase campaign run loop       # run a simulation campaign, record evidence (~15 min)
-groundcase campaign import detect ../../../drone_track/runs/eval/detect.json   # bring in existing results
+groundcase show EX-REQ-1           # one requirement: links, criteria, measured values, gaps
+groundcase verify                  # run the system's tests, record evidence
+groundcase campaign run sim        # run a campaign declared in groundcase.toml, record evidence
+groundcase campaign import sim results.json   # bring in results produced elsewhere
 groundcase trace --fail-on high    # CI gate: exit 1 on any high-severity gap
 groundcase safety-case --out safety-case.md   # hazards -> requirements -> evidence diagram
 groundcase assess --findings findings/*.json --assume "..."  # freeze a reproducible assessment
@@ -74,7 +73,7 @@ verified?"*. The [verification-gaps](skills/verification-gaps/SKILL.md) skill pi
 A folder holding `groundcase.toml` and one system's assurance artefacts:
 
 ```
-examples/drone_track/
+my-case/
   groundcase.toml          system root, test command, campaigns
   requirements/*.sdoc      hazards, system and subsystem requirements (authored)
   evidence/                EV-*.json records + raw outputs (generated)
@@ -90,23 +89,24 @@ simulations, but never imports it.
 
 ```
 [REQUIREMENT]
-UID: SYS-06
+UID: SR-1
 TIER: System
 VERIFICATION: Test, Simulation
-TITLE: Separation from an intruder
+TITLE: Stop before obstacles
 STATEMENT: >>>
-In separation mode the system shall keep an intruder beyond the 30 m minimum distance
-for at least 99% of the time after the first 5 s.
+On dry and wet floors, from any speed up to 1.5 m/s, the robot shall stop at least 0.2 m
+before a static obstacle.
 <<<
 ACCEPTANCE: >>>
-loop / separate (vision) / too_close <= 0.01
+stopbot / dry-* / margin_min >= 0.2
+stopbot / wet-* / margin_min >= 0.2
 <<<
 IMPLEMENTED_IN: >>>
-src/drone_track/control/guidance.py
+stopbot/controller.py
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: HAZ-04
+  VALUE: HZ-1
   ROLE: Mitigates
 ```
 
@@ -119,15 +119,15 @@ Groundcase reads it, and still gives you its HTML views and ReqIF export
 
 ```
 <campaign> / <row glob> / <metric> <op> <number>
-loop / * (vision) / in_view >= 0.99
+stopbot / wet-* / margin_min >= 0.2
 ```
 
 Checked against the campaign's JSON result (`{row: {metric: value}}`). A glob that matches no
 rows is an error, never a pass.
 
 Design campaign rows around the conditions your requirements name. If a campaign pools
-scenarios into one row per mode, no criterion can target a single scenario ("separation
-against fast intruders"); give such conditions their own rows or their own campaign.
+scenarios into one row per mode, no criterion can target a single scenario ("stopping
+on a wet floor"); give such conditions their own rows or their own campaign.
 
 ### Gaps
 
@@ -149,8 +149,8 @@ Severity rises to **high** when the requirement traces to a hazard.
 
 `groundcase safety-case` renders the safety-relevant part of the trace as a GSN-style
 argument in Mermaid (GitHub draws it inline): hazards, the requirements that mitigate them,
-derived requirements, and their evidence, each coloured by its computed status. See the
-[drone_track safety case](examples/drone_track/safety-case.md).
+derived requirements, and their evidence, each coloured by its computed status. Chapter 8 of the
+[tutorial](examples/tutorial/TUTORIAL.md) builds one.
 
 ### Skills
 
@@ -184,7 +184,6 @@ version control, ideally with signed commits.
 
 ## Roadmap
 
-- Simulation evidence for the remaining drone_track requirements; Blender-rendered clips as a second campaign.
 - More requirement adapters: ReqIF import (DOORS, Polarion), Doorstop, plain YAML.
 - More test adapters: ctest/gtest and ROS 2 `launch_testing` through JUnit XML.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
