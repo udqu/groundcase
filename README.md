@@ -15,7 +15,7 @@ graph to find what a machine can't: a test that doesn't really check what the re
 says, a threshold with no stated conditions, a scenario nobody has run.
 
 Agents prepare evidence and find gaps. **They never certify, approve or release anything.**
-Decisions are recorded only by a person, from an interactive terminal.
+Decisions, analyses and inspections are recorded only by a person, from an interactive terminal.
 
 > Status: early (v0.1). The core is domain-neutral; domain knowledge lives in packs.
 
@@ -34,7 +34,7 @@ assessment, and shows every feature along the way. Every term is in the
 |---|---|---|
 | **Authored artefacts** | Requirements and hazards in [StrictDoc](https://strictdoc.readthedocs.io) `.sdoc` files, in git | no |
 | **Links** | `@pytest.mark.verifies("REQ-1")` on tests; `IMPLEMENTED_IN` paths; parent and `Mitigates` relations | no |
-| **Evidence** | Test runs and simulation campaigns, each pinned to a commit, with hashes of uncommitted files and raw outputs | no |
+| **Evidence** | Test runs, simulation campaigns and human-recorded analyses and inspections, each pinned to a commit, with hashes of uncommitted files and raw outputs | no |
 | **Trace engine** | Builds the graph and computes the gaps | **no** |
 | **Skills** | Interpret the graph, read the tests, write cited findings, red-team them | yes |
 | **Assessments** | Freeze graph, evidence hashes, findings and model IDs into a reproducible record | no |
@@ -62,6 +62,7 @@ groundcase trace --fail-on high    # CI gate: exit 1 on any high-severity gap
 groundcase safety-case --out safety-case.md   # hazards -> requirements -> evidence diagram
 groundcase assess --findings findings/*.json --assume "..."  # freeze a reproducible assessment
 groundcase check                   # integrity of evidence, assessments and decisions
+groundcase record REQ-1 --file inspection.md   # a human records an inspection or analysis (interactive only)
 groundcase decide AS-...           # a human records a decision (interactive only)
 ```
 
@@ -161,7 +162,8 @@ on a wet floor"); give such conditions their own rows or their own campaign.
 | `UNMITIGATED_HAZARD` | no requirement mitigates the hazard |
 | `NO_TEST` / `NO_ACCEPTANCE_CRITERIA` | a declared method has nothing behind it |
 | `NOT_RUN` | links exist but no evidence covers them |
-| `FAILING` | a linked test failed or a criterion is violated (with the rows and values) |
+| `FAILING` | a linked test failed, a criterion is violated (with the rows and values), or a recorded analysis or inspection found the requirement not met |
+| `MANUAL_EVIDENCE_REQUIRED` | an analysis or inspection is declared but not yet recorded (info) |
 | `STALE_EVIDENCE` | relevant files changed since the evidence was produced |
 | `UNCOMMITTED_EVIDENCE` | evidence came from uncommitted code, so it can't be reproduced from any commit |
 | `UNTRUSTED_PROVENANCE` | evidence was imported; the commit that produced it is unknown |
@@ -198,11 +200,12 @@ robots (ISO 3691-4, ANSI/RIA R15.08, ISO 13849, IEC 61508). Packs inform
 skills. They don't change how the core computes gaps, and referencing a standard doesn't make
 a case compliant with it.
 
-## Guardrails on decisions
+## Guardrails on human records
 
-- `groundcase decide` refuses to run without an interactive terminal.
-- `.claude/settings.json` denies agents writes to `decisions/` and the `decide` command.
-- Each decision pins its assessment by sha256, and `groundcase check` reports any edit made afterwards.
+- `groundcase decide` and `groundcase record` refuse to run without an interactive terminal.
+- `.claude/settings.json` denies agents those two commands and direct writes to `decisions/` and `evidence/`.
+- Each decision pins its assessment by sha256, recorded analyses and inspections hash their
+  attachments, and `groundcase check` reports any edit made afterwards.
 
 These are guardrails, not a security boundary. The real control is review of `decisions/` in
 version control, ideally with signed commits.

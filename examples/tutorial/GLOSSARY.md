@@ -34,6 +34,7 @@ Every term, status, gap code and command, with where you meet it in the [tutoria
 | **Test run** | Evidence from `groundcase verify`: the system's test command with JUnit output. Parametrised cases are folded into their test function. | ch. 5 |
 | **Executed evidence** | Produced by Groundcase itself, so the system state is known. | ch. 5 |
 | **Imported evidence** | Produced elsewhere and brought in with `groundcase campaign import`; its producing commit is unknown, so it is never fully trusted. | ch. 11 |
+| **Recorded evidence** | A human-reviewed analysis or inspection, recorded with `groundcase record`: who, the outcome, a summary, the attached report (hashed), the commit, and the requirement's wording. Stale when the requirement's code or wording changes. | ch. 10 |
 | **Provenance** | Whether evidence was executed or imported. | ch. 11 |
 | **Requirements fingerprint** | A sha256 over all requirement files, recorded with evidence and assessments: which version of the requirements was assessed. | ch. 5, 10 |
 | **Stale evidence** | Evidence whose relevant files changed after it was produced. Python bytecode caches are ignored. | ch. 6 |
@@ -56,7 +57,7 @@ Every term, status, gap code and command, with where you meet it in the [tutoria
 | **partial** 🟠 | Some methods pass; others have no evidence yet. | ch. 5 |
 | **failing** ❌ | A linked test failed or an acceptance criterion is violated. | ch. 5 |
 | **unverified** ⬜ | No method has passing evidence. | ch. 3 |
-| **manual** 📝 | Only Analysis or Inspection: nothing a tool can check. | ch. 3 |
+| **manual** 📝 | Only Analysis or Inspection, and none recorded yet. | ch. 3 |
 
 **Method states** (per method of a requirement): `pass`, `weak`, `fail`, `not-run`, `missing`
 (no test or criterion at all), `manual`.
@@ -82,7 +83,7 @@ Every term, status, gap code and command, with where you meet it in the [tutoria
 | `BROKEN_LINK` | `IMPLEMENTED_IN` names a file that doesn't exist. | ch. 11 |
 | `METHOD_UNDECLARED` | Tests or criteria exist for a method that VERIFICATION doesn't list. | ch. 11 |
 | `NO_IMPLEMENTATION_LINK` | A subsystem requirement without `IMPLEMENTED_IN` (info). | ch. 11 |
-| `MANUAL_EVIDENCE_REQUIRED` | Analysis or Inspection: needs a human record (info). | ch. 3 |
+| `MANUAL_EVIDENCE_REQUIRED` | An Analysis or Inspection not yet recorded with `groundcase record` (info). | ch. 3, 10 |
 
 ## Review and decision
 
@@ -115,6 +116,7 @@ Every term, status, gap code and command, with where you meet it in the [tutoria
 | `groundcase campaign run\|import\|list` | Run or import a campaign and record evidence; list campaigns. | ch. 5, 11, 13 |
 | `groundcase findings validate <file>` | Check a findings file's schema and every citation. | ch. 9 |
 | `groundcase assess [--findings F...] [--title T] [--assume A]` | Freeze an assessment. | ch. 10 |
+| `groundcase record <REQ> --file F [--method M]` | Record a human-reviewed analysis or inspection, pass or fail (interactive only). | ch. 10 |
 | `groundcase decide <AS-id>` | Record a human decision (interactive only). | ch. 10 |
 | `groundcase check` | Verify integrity of evidence, assessments and decisions. | ch. 10 |
 | `groundcase safety-case [--out F]` | Render the safety-case view. | ch. 8 |

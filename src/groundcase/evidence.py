@@ -4,7 +4,8 @@ Every record pins the commit and the uncommitted files of the system at the time
 requirements fingerprint, the command and the environment, and keeps the raw output
 next to it with its sha256. *Executed* evidence was produced by Groundcase itself.
 *Imported* evidence was produced elsewhere; its system state is unknown, so the trace
-engine never treats it as fully trustworthy.
+engine never treats it as fully trustworthy. *Recorded* evidence is a human-reviewed
+analysis or inspection, with the reviewer's artefacts attached.
 """
 from __future__ import annotations
 
@@ -181,7 +182,7 @@ def latest(records: list[dict]) -> tuple[dict | None, dict[str, dict]]:
     for r in records:                       # oldest first, so later ones win
         if r["kind"] == "test-run":
             tests = r
-        else:
+        elif r["kind"] == "campaign":
             camps[r["campaign"]] = r
     return tests, camps
 
@@ -197,3 +198,65 @@ def verify_integrity(case: Case, rec: dict) -> list[str]:
             bad.append(f"{f['path']}: modified after it was recorded")
     return bad
 
+
+
+MANUAL_METHODS = ("Analysis", "Inspection")
+OUTCOMES = ("pass", "fail")
+
+
+def statement_sha256(statement: str) -> str:
+    """Hash of a requirement's statement, whitespace-insensitive: a manual record is about
+    one wording of the requirement, and goes stale when the wording changes."""
+    return hashlib.sha256(" ".join(statement.split()).encode()).hexdigest()
+
+
+def record_manual(case: Case, uid: str, statement: str, method: str, outcome: str,
+                  files: list[Path], summary: str, name: str, role: str,
+                  os_user: str | None = None) -> Path:
+    """Record a human-reviewed analysis or inspection of one requirement.
+
+    The reviewer's artefacts (report, checklist, photos) are copied in and hashed, and the
+    record pins the system state and the requirement's statement, like any evidence.
+    Interactive use goes through ``manual.record``, which only a person at a terminal can
+    run; this function is the non-interactive core.
+    """
+    if method not in MANUAL_METHODS:
+        raise ValueError(f"method must be one of {', '.join(MANUAL_METHODS)}, not {method!r}")
+    if outcome not in OUTCOMES:
+        raise ValueError(f"outcome must be pass or fail, not {outcome!r}")
+    if not files:
+        raise ValueError("attach at least one file (the report, checklist or analysis)")
+    if not (summary.strip() and name.strip() and role.strip()):
+        raise ValueError("summary, name and role are required")
+    missing = [str(f) for f in files if not Path(f).is_file()]
+    if missing:
+        raise FileNotFoundError("no such file: " + ", ".join(missing))
+    eid = _new_id(case, f"{method.lower()}-{uid}")
+    raw = _raw_dir(case, eid)
+    copies = []
+    for i, f in enumerate(files):
+        f = Path(f).resolve()
+        dest = raw / (f.name if not (raw / f.name).exists() else f"{i}-{f.name}")
+        shutil.copy2(f, dest)
+        copies.append(dest)
+    rec = {
+        "schema": SCHEMA, "id": eid, "kind": "manual", "campaign": None,
+        "created": _now().isoformat(), "provenance": "recorded", "system": _system_state(case),
+        "command": None, "exit_code": None, "duration_s": None, "environment": _environment(),
+        "requirements_fingerprint": strictdoc.fingerprint(case.requirement_paths),
+        "raw": [{"path": _rel(case, c), "sha256": _sha256(c)} for c in copies],
+        "results": {"outcome": outcome},
+        "subject": uid, "method": method, "subject_sha256": statement_sha256(statement),
+        "summary": summary.strip(),
+        "recorded_by": {"name": name.strip(), "role": role.strip(), "os_user": os_user},
+    }
+    return _write(case, rec)
+
+
+def latest_manual(records: list[dict]) -> dict[tuple[str, str], dict]:
+    """The newest manual record per (requirement, method)."""
+    out: dict[tuple[str, str], dict] = {}
+    for r in records:                       # oldest first, so later ones win
+        if r["kind"] == "manual":
+            out[(r["subject"], r["method"])] = r
+    return out

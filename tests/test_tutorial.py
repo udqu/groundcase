@@ -137,3 +137,29 @@ def test_the_braking_command_never_exceeds_the_payload_limit():
     tr = build(case)
     assert {s.uid: s.status for s in tr.statuses}["SR-4"] == "verified"
     assert {g.code for g in tr.gaps} == {"MANUAL_EVIDENCE_REQUIRED"}
+
+    # ch. 10: inspect SR-5: it fails, the tutorial's fix, then it passes and nothing is left
+    sr5 = next(i for i in tr.items if i.uid == "SR-5")
+    report = work / "case" / "inspection-sr5.md"
+    report.write_text("CRUISE_SPEED is defined but never used.\n")
+    evidence.record_manual(case, "SR-5", sr5.statement, "Inspection", "fail", [report],
+                           "nothing limits speed", "Reader", "safety engineer")
+    tr = build(case)
+    assert {s.uid: s.status for s in tr.statuses}["SR-5"] == "failing"
+    assert "FAILING:SR-5" in _codes(tr)
+    added = re.findall(r"^(.*?)\s*(?:# ←|← add)", (TUTORIAL / "TUTORIAL.md").read_text(), flags=re.M)
+    assert len(added) == 2, added
+    fix = "\n".join(added) + "\n"           # the two lines the tutorial marks "← add"
+    anchor = "            return Command(BRAKE_DECEL if speed > 0 else 0.0, True, True)\n"
+    assert anchor in ctl.read_text()
+    ctl.write_text(ctl.read_text().replace(anchor, anchor + fix, 1))
+    commit_all(sb, "Enforce the speed limit (SR-5)")
+    assert "STALE_EVIDENCE:SR-1" in _codes(build(case))
+    evidence.run_tests(case)
+    evidence.run_campaign(case, "stopbot")
+    report.write_text("Above CRUISE_SPEED the controller brakes.\n")
+    evidence.record_manual(case, "SR-5", sr5.statement, "Inspection", "pass", [report],
+                           "the controller brakes above the limit", "Reader", "safety engineer")
+    tr = build(case)
+    assert all(s.status == "verified" for s in tr.statuses)
+    assert tr.gaps == []

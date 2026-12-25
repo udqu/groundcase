@@ -18,7 +18,7 @@ Terms in **bold** are defined in the [glossary](GLOSSARY.md).
 7. [Close the unmitigated hazard](#7-close-the-unmitigated-hazard)
 8. [The safety-case view](#8-the-safety-case-view)
 9. [Findings: what the engine cannot see](#9-findings-what-the-engine-cannot-see)
-10. [Assess, check, decide](#10-assess-check-decide)
+10. [Inspect, assess, check, decide](#10-inspect-assess-check-decide)
 11. [Breaking things on purpose](#11-breaking-things-on-purpose)
 12. [Agent skills](#12-agent-skills)
 13. [Beyond the tutorial](#13-beyond-the-tutorial)
@@ -635,14 +635,88 @@ applies.
 
 ---
 
-## 10. Assess, check, decide
+## 10. Inspect, assess, check, decide
 
 > **Why this matters.** A decision ("stopbot may run in the warehouse") must say exactly
 > what it was based on, or nobody can tell later whether it still holds. An assessment freezes that
 > basis: commit, requirements, evidence by hash, gaps, findings and assumptions. A person then records
-> a decision against it, and Groundcase makes sure only a person can.
+> a decision against it, and Groundcase makes sure only a person can. First, though, SR-5 is still
+owed something only a person can do: an inspection.
 
-An **assessment** freezes everything a reviewer needs into one record:
+**Inspect SR-5.** Since chapter 3, SR-5 (the speed limit) has shown 📝 and an info reminder: it is
+verified by **Inspection**. An inspection is evidence like any other: it records what was checked,
+by whom, on which commit, with the report attached and hashed, and it goes stale when the code (or
+the requirement's wording) changes. SR-5 names `stopbot/controller.py`. Is the limit enforced there?
+
+```bash
+grep -rn "CRUISE_SPEED" ../stopbot/stopbot/
+```
+
+```
+../stopbot/stopbot/controller.py:11:CRUISE_SPEED = 1.5        # m/s, the fastest the robot is allowed to drive
+```
+
+Defined, never used: nothing stops the robot driving faster. Write the report and record it:
+
+```bash
+cat > inspection-sr5.md <<'EOF'
+# Inspection of SR-5 (speed limit), stopbot
+Checked: stopbot/controller.py and every use of CRUISE_SPEED.
+Found: CRUISE_SPEED (1.5 m/s) is defined but never used; nothing limits speed.
+Result: not met.
+EOF
+groundcase record SR-5 --file inspection-sr5.md
+```
+
+It shows SR-5's statement and asks for your name, your role, the outcome and a summary. Answer
+`fail`, with a summary such as *CRUISE_SPEED is defined but never used; nothing limits speed.*
+Like `decide`, it refuses to run from a script or an agent.
+
+```bash
+groundcase trace
+```
+
+```
+- Status: ✅ verified 6, ❌ failing 1
+...
+- **high** `FAILING:SR-5`: the inspection recorded by <you> in EV-...-inspection-SR-5 found the requirement not met: CRUISE_SPEED is defined but never used; nothing limits speed.
+```
+
+The reminder became a verdict. **Fix it**: in `../stopbot/stopbot/controller.py`, in `step()`, add
+the two marked lines right after the fault handling:
+
+```python
+        if self.fault:                                 # blind: stop and stay stopped
+            return Command(BRAKE_DECEL if speed > 0 else 0.0, True, True)
+        if speed > CRUISE_SPEED:                       # SR-5: never faster than the limit   ← add
+            return Command(BRAKE_DECEL, True, False)                                      # ← add
+```
+
+The controller changed, so every piece of evidence is stale. Commit, re-run, inspect again:
+
+```bash
+cd ../stopbot && git commit -qam "Enforce the speed limit (SR-5)" && cd ../case
+groundcase verify
+groundcase campaign run stopbot
+cat > inspection-sr5.md <<'EOF'
+# Inspection of SR-5 (speed limit), stopbot
+Checked: stopbot/controller.py, BrakeController.step.
+Found: above CRUISE_SPEED (1.5 m/s) the controller commands full braking.
+Result: met.
+EOF
+groundcase record SR-5 --file inspection-sr5.md      # answer pass this time
+groundcase trace
+```
+
+```
+- Status: ✅ verified 7
+- Gaps: 0 high, 0 medium, 0 low, 0 info
+```
+
+Every requirement verified, nothing left to remind you of. The failed inspection stays in
+`evidence/` as history; the newest record per requirement and method is the one that counts.
+
+**Assess.** An **assessment** freezes everything a reviewer needs into one record:
 
 ```bash
 groundcase assess --findings findings/my-review.json --title "stopbot tutorial review" \
@@ -737,7 +811,7 @@ Each exercise below is a small edit that triggers one gap. Make the edit, run
 | 12 | Copy `evidence/raw/EV-...-tests/junit.xml` somewhere safe, append a line to it, run `trace` and `check` | `EVIDENCE_INTEGRITY` | Raw evidence no longer matches its recorded hash, so it is not used. Copy the original back. |
 
 Exercise 10 also shows `STALE_EVIDENCE` on the campaign (its code changed), and every status 🟡.
-After all twelve, `groundcase trace` should be back to "verified 6, manual 1".
+After all twelve, `groundcase trace` should be back to "verified 7".
 
 You have now seen every gap code Groundcase has.
 
@@ -775,7 +849,7 @@ in an assessment with `groundcase assess --findings ...`); scenario-to-sim write
 tend to converge on the same weak spot from different sides:
 
 - verification-gaps: SR-4 passes on a wet floor by only about 4 cm, and the margin depends on a
-  friction value nobody confirmed. It also notices that nothing in the code enforces SR-5.
+  friction value nobody confirmed.
 - requirements-audit: SR-4 cannot be met as written. Stopping from 1.5 m/s on a wet floor takes
   0.77 m, plus 0.15 m for the 0.1 s reaction the controller allows: more than the 0.8 m promised.
   It passes only because the simulator applies brake commands instantly.
@@ -837,7 +911,7 @@ groundcase trace
 ```
 
 ```
-- Status: ✅ verified 5, ❌ failing 1, 📝 manual 1
+- Status: ✅ verified 6, ❌ failing 1
 ...
 | ❌ | SR-4 | System | ⚠ | S:fail |  | 0/1 | Do not hit a person who steps out |
 ...
@@ -857,8 +931,11 @@ not a code change. Undo with `(cd ../stopbot && git revert --no-edit HEAD)` and 
 
   ```bash
   groundcase trace --fail-on high > /dev/null; echo "exit code: $?"     # exit code: 0
-  groundcase trace --fail-on info > /dev/null; echo "exit code: $?"     # exit code: 1 (SR-5)
+  groundcase trace --fail-on info > /dev/null; echo "exit code: $?"     # exit code: 0
   ```
+
+  The finished case has no gaps at all, so both pass. Repeat any exercise from chapter 11 and
+  see which levels fail (exercise 9, an info gap, fails only `--fail-on info`).
 
   In GitHub Actions, the Groundcase action does this for you and puts the report on the run's
   page (see the README).

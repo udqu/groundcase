@@ -59,7 +59,7 @@ def mermaid(tr: Trace) -> str:
             ev.append(f"sim {ok}/{len(st.criteria)} {MARK[st.methods.get('Simulation', 'not-run')]}")
         for m in ("Analysis", "Inspection"):
             if m in st.methods:
-                ev.append(f"{m.lower()} ✎")
+                ev.append(f"{m.lower()} {MARK[st.methods[m]]}")
         if not ev:
             ev.append("no evidence")
         lines.append(f'  {_nid(uid)}_E(("{_esc(", ".join(ev))}")):::evidence')

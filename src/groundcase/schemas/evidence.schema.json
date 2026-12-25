@@ -9,11 +9,19 @@
   "properties": {
     "schema": {"const": "groundcase/evidence/v1"},
     "id": {"type": "string", "pattern": "^EV-[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9_-]+$"},
-    "kind": {"enum": ["test-run", "campaign"]},
+    "kind": {"enum": ["test-run", "campaign", "manual"]},
     "campaign": {"type": ["string", "null"]},
     "created": {"type": "string", "format": "date-time"},
-    "provenance": {"enum": ["executed", "imported"],
-                   "description": "executed: produced by Groundcase, system state known. imported: produced elsewhere, producing commit unknown."},
+    "provenance": {"enum": ["executed", "imported", "recorded"],
+                   "description": "executed: produced by Groundcase, system state known. imported: produced elsewhere, producing commit unknown. recorded: a human-reviewed analysis or inspection."},
+    "subject": {"type": "string", "description": "manual only: the requirement analysed or inspected"},
+    "method": {"enum": ["Analysis", "Inspection"]},
+    "subject_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$",
+                       "description": "manual only: hash of the requirement statement that was reviewed"},
+    "summary": {"type": "string"},
+    "recorded_by": {"type": "object", "required": ["name", "role"],
+                    "properties": {"name": {"type": "string"}, "role": {"type": "string"},
+                                   "os_user": {"type": ["string", "null"]}}},
     "produced_at": {"type": "string", "description": "imported only: modification time of the source file"},
     "imported_from": {"type": "string"},
     "note": {"type": ["string", "null"]},
@@ -46,6 +54,11 @@
     {"if": {"properties": {"kind": {"const": "campaign"}}},
      "then": {"required": ["campaign"], "properties": {"campaign": {"type": "string"}}}},
     {"if": {"properties": {"provenance": {"const": "imported"}}},
-     "then": {"required": ["produced_at"]}}
+     "then": {"required": ["produced_at"]}},
+    {"if": {"properties": {"kind": {"const": "manual"}}},
+     "then": {"required": ["subject", "method", "subject_sha256", "summary", "recorded_by"],
+              "properties": {"provenance": {"const": "recorded"},
+                             "results": {"required": ["outcome"],
+                                         "properties": {"outcome": {"enum": ["pass", "fail"]}}}}}}
   ]
 }

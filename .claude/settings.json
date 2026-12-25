@@ -3,7 +3,10 @@
     "deny": [
       "Write(**/decisions/**)",
       "Edit(**/decisions/**)",
-      "Bash(groundcase decide:*)"
+      "Write(**/evidence/**)",
+      "Edit(**/evidence/**)",
+      "Bash(groundcase decide:*)",
+      "Bash(groundcase record:*)"
     ]
   }
 }

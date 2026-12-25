@@ -17,7 +17,6 @@ from .config import Case
 from .model import Item, TestLink
 
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
-AUTOMATABLE = ("Test", "Simulation")
 
 # Per-method states, best to worst for the purpose of "is this verified?"
 PASS, WEAK, FAIL, NOT_RUN, MISSING, MANUAL = "pass", "weak", "fail", "not-run", "missing", "manual"
@@ -170,6 +169,7 @@ def build(case: Case) -> Trace:
     tests = pytest_links.scan(case.system_root, case.tests)
     records = evidence.load_all(case)
     test_rec, camp_recs = evidence.latest(records)
+    manual_recs = evidence.latest_manual(records)
     fresh = _Freshness(case)
     gaps: list[Gap] = []
 
@@ -179,13 +179,16 @@ def build(case: Case) -> Trace:
     # Evidence integrity first: tampered evidence is not evidence.
     usable_test = test_rec
     usable_camps = dict(camp_recs)
-    for rec in ([test_rec] if test_rec else []) + list(camp_recs.values()):
+    usable_manual = dict(manual_recs)
+    for rec in ([test_rec] if test_rec else []) + list(camp_recs.values()) + list(manual_recs.values()):
         bad = evidence.verify_integrity(case, rec)
         if bad:
             gap("EVIDENCE_INTEGRITY", "high", rec["id"],
                 "raw evidence does not match its record: " + "; ".join(bad), [rec["id"]])
             if rec is test_rec:
                 usable_test = None
+            elif rec["kind"] == "manual":
+                usable_manual.pop((rec["subject"], rec["method"]), None)
             else:
                 usable_camps.pop(rec["campaign"], None)
 
@@ -223,6 +226,7 @@ def build(case: Case) -> Trace:
     unlinked = [t.nodeid for t in tests if not t.verifies]
 
     statuses: list[ReqStatus] = []
+    used_manual: list[str] = []
     for it in items:
         if it.kind == "HAZARD":
             if not any(it.uid in by_uid[c].mitigates for c in children[it.uid]):
@@ -353,23 +357,56 @@ def build(case: Case) -> Trace:
                 order = [FAIL, MISSING, NOT_RUN, WEAK, PASS]
                 methods["Simulation"] = min(states, key=order.index)
 
-        for m in ("Analysis", "Inspection"):
-            if m in it.methods:
+        # Analysis and inspection: a human-reviewed record, or a reminder that one is owed.
+        for m in evidence.MANUAL_METHODS:
+            rec = usable_manual.get((it.uid, m))
+            if m not in it.methods:
+                if rec:
+                    gap("METHOD_UNDECLARED", "low", it.uid,
+                        f"{rec['id']} records an {m.lower()} but VERIFICATION does not list {m}",
+                        [rec["id"]], safe)
+                continue
+            if rec is None:
                 methods[m] = MANUAL
                 gap("MANUAL_EVIDENCE_REQUIRED", "info", it.uid,
-                    f"{m} cannot be checked automatically; it needs a recorded, human-reviewed "
-                    "analysis or inspection", [it.uid], safe)
+                    f"{m} cannot be checked automatically; record a human-reviewed {m.lower()} "
+                    f"with `groundcase record {it.uid} --method {m} --file <report>`", [it.uid], safe)
+                continue
+            used_manual.append(rec["id"])
+            who = rec["recorded_by"]["name"]
+            if rec["results"]["outcome"] == "fail":
+                methods[m] = FAIL
+                gap("FAILING", "high", it.uid, f"the {m.lower()} recorded by {who} in {rec['id']} "
+                    f"found the requirement not met: {rec['summary']}", [rec["id"]], safe)
+                continue
+            why = fresh.staleness(rec, impl_paths)
+            if rec["subject_sha256"] != evidence.statement_sha256(it.statement):
+                why = "the requirement's statement changed since" + (f"; {why}" if why else "")
+            dirty_run = _touches(rec["system"].get("dirty_paths", []), impl_paths)
+            if why:
+                methods[m] = WEAK
+                gap("STALE_EVIDENCE", hi, it.uid, f"the {m.lower()} recorded by {who} in "
+                    f"{rec['id']} passed, but {why}", [rec["id"]], safe)
+            elif dirty_run:
+                methods[m] = WEAK
+                gap("UNCOMMITTED_EVIDENCE", "medium", it.uid,
+                    f"the {m.lower()} in {rec['id']} reviewed uncommitted changes "
+                    f"({', '.join(dirty_run[:3])}); it does not describe any commit", [rec["id"]], safe)
+            else:
+                methods[m] = PASS
 
-        auto = {m: s for m, s in methods.items() if m in AUTOMATABLE}
-        if FAIL in auto.values():
+        # An unrecorded analysis or inspection is a reminder (info), not a verdict: the
+        # status comes from every method that has evidence or is missing it.
+        judged = {m: s for m, s in methods.items() if s != MANUAL}
+        if FAIL in judged.values():
             status = "failing"
-        elif not auto:
+        elif not judged:
             status = "manual"
-        elif all(s == PASS for s in auto.values()):
+        elif all(s == PASS for s in judged.values()):
             status = "verified"
-        elif all(s in (PASS, WEAK) for s in auto.values()):
+        elif all(s in (PASS, WEAK) for s in judged.values()):
             status = "weak"
-        elif any(s in (PASS, WEAK) for s in auto.values()):
+        elif any(s in (PASS, WEAK) for s in judged.values()):
             status = "partial"
         else:
             status = "unverified"
@@ -391,7 +428,8 @@ def build(case: Case) -> Trace:
         head=git.head(root) if fresh.is_repo else None,
         dirty_paths=git.dirty_paths(root) if fresh.is_repo else [],
         requirements_fingerprint=strictdoc.fingerprint(case.requirement_paths),
-        evidence_used=[r["id"] for r in ([usable_test] if usable_test else []) + list(usable_camps.values())],
+        evidence_used=[r["id"] for r in ([usable_test] if usable_test else []) + list(usable_camps.values())]
+        + sorted(set(used_manual)),
         items=items, tests=tests, statuses=statuses, gaps=gaps, unlinked_tests=unlinked,
     )
 

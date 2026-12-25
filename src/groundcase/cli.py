@@ -139,6 +139,14 @@ def cmd_decide(a) -> int:
     return 0
 
 
+def cmd_record(a) -> int:
+    from .manual import record
+    case = load_case(a.case)
+    p = record(case, a.uid, a.method, [Path(f) for f in a.file])
+    print(f"recorded {p.stem}")
+    return 0
+
+
 def cmd_check(a) -> int:
     case = load_case(a.case)
     problems = assess.check(case)
@@ -233,6 +241,14 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("decide", help="record a human decision (interactive only)")
     s.add_argument("assessment")
     s.set_defaults(fn=cmd_decide)
+
+    s = sub.add_parser("record", help="record a human-reviewed analysis or inspection (interactive only)")
+    s.add_argument("uid", help="the requirement analysed or inspected")
+    s.add_argument("--method", choices=["Analysis", "Inspection"],
+                   help="needed only when the requirement declares both")
+    s.add_argument("--file", action="append", required=True,
+                   help="the report, checklist or analysis (repeatable)")
+    s.set_defaults(fn=cmd_record)
 
     s = sub.add_parser("check", help="verify integrity of evidence, assessments, decisions")
     s.set_defaults(fn=cmd_check)

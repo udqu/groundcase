@@ -31,13 +31,16 @@ decisions.
    the requirement statement, every linked test (open the file at the line given), and every
    acceptance criterion with its measured values. Ask:
    - **Scope:** does the test exercise the conditions the statement names (mode, range band,
-     distractors, closed loop vs. perfect inputs)? A test of the law on perfect estimates
-     does not verify a requirement about flying on vision.
+     distractors, closed loop vs. perfect inputs)? A test of a control law on perfect sensor
+     data does not verify a requirement about operating on real sensors.
    - **Threshold:** does the test assert the requirement's number, or something weaker
      ("better than standing still" is not "within 3 m")?
    - **Coverage:** do the criterion rows cover the statement's whole range, and only that range?
    - **Margin:** does a passing value sit so close to its threshold that noise across seeds could flip it?
    - **Dependency:** does the evidence rest on something unverified, such as the simulator itself?
+   - **Recorded analyses and inspections:** read the attached report in `evidence/raw/<EV-id>/`.
+     Does it examine what the statement says, on the code the requirement names? You never
+     record one yourself: `groundcase record` is for the person who did the work.
 
 4. **Write findings** to `findings/<skill>-<date>.json` in the case folder, following
    `docs/findings.md`. Each finding states one falsifiable claim and cites what it rests on:
