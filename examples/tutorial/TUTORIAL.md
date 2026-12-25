@@ -86,6 +86,14 @@ cd ~/gc-tutorial/stopbot
 git init -q && git add . && git commit -qm "stopbot as delivered"
 ```
 
+If `git commit` says it doesn't know who you are (a fresh git install), tell it once and repeat
+the commit:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
 The robot is the **system** under assessment. It must be a git repository: that is how
 Groundcase knows which version of the code a piece of evidence belongs to.
 

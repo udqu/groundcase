@@ -19,14 +19,14 @@ Decisions, analyses and inspections are recorded only by a person, from an inter
 
 > Status: early (v0.1). The core is domain-neutral; domain knowledge lives in packs.
 
-**New here? Start with the [tutorial](examples/tutorial/TUTORIAL.md).** In about 90 minutes it
+**New here? Start with the [tutorial](https://github.com/udqu/groundcase/blob/main/examples/tutorial/TUTORIAL.md).** In about 90 minutes it
 takes a small warehouse robot from "some requirements and some tests" to an evidence-backed
 assessment, and shows every feature along the way. Every term is in the
-[glossary](examples/tutorial/GLOSSARY.md).
+[glossary](https://github.com/udqu/groundcase/blob/main/examples/tutorial/GLOSSARY.md).
 
 | Example | What it is |
 |---|---|
-| [examples/tutorial](examples/tutorial) | **stopbot**, a tiny warehouse robot built for learning: everything runs in seconds |
+| [examples/tutorial](https://github.com/udqu/groundcase/tree/main/examples/tutorial) | **stopbot**, a tiny warehouse robot built for learning: everything runs in seconds |
 
 ## Design
 
@@ -67,7 +67,7 @@ groundcase decide AS-...           # a human records a decision (interactive onl
 ```
 
 Then, in Claude Code from this folder, ask for example *"which requirements aren't adequately
-verified?"*. The [verification-gaps](skills/verification-gaps/SKILL.md) skill picks it up.
+verified?"*. The [verification-gaps](https://github.com/udqu/groundcase/blob/main/skills/verification-gaps/SKILL.md) skill picks it up.
 
 ## In CI (GitHub Actions)
 
@@ -79,7 +79,7 @@ jobs:
   groundcase:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # staleness checks need history; a shallow clone makes all evidence stale
       - uses: udqu/groundcase@main   # pin a release tag once one is published
@@ -136,7 +136,7 @@ RELATIONS:
   ROLE: Mitigates
 ```
 
-The grammar ([groundcase.sgra](src/groundcase/grammar/groundcase.sgra)) defines `HAZARD` and
+The grammar ([groundcase.sgra](https://github.com/udqu/groundcase/blob/main/src/groundcase/grammar/groundcase.sgra)) defines `HAZARD` and
 `REQUIREMENT`. StrictDoc validates every document (fields, choices, link targets) before
 Groundcase reads it, and still gives you its HTML views and ReqIF export
 (`strictdoc export --formats html,reqif-sdoc requirements`).
@@ -177,25 +177,28 @@ Severity rises to **high** when the requirement traces to a hazard.
 `groundcase safety-case` renders the safety-relevant part of the trace as a GSN-style
 argument in Mermaid (GitHub draws it inline): hazards, the requirements that mitigate them,
 derived requirements, and their evidence, each coloured by its computed status. Chapter 8 of the
-[tutorial](examples/tutorial/TUTORIAL.md) builds one.
+[tutorial](https://github.com/udqu/groundcase/blob/main/examples/tutorial/TUTORIAL.md) builds one.
 
 ### Skills
 
 | Skill | Finds |
 |---|---|
-| [verification-gaps](skills/verification-gaps/SKILL.md) | evidence that exists but doesn't support the requirement (scope, threshold, coverage, margin) |
-| [requirements-audit](skills/requirements-audit/SKILL.md) | ambiguity, untestable wording, missing conditions, derivation gaps |
-| [scenario-to-sim](skills/scenario-to-sim/SKILL.md) | runnable scenarios and acceptance criteria for unverified requirements |
+| [verification-gaps](https://github.com/udqu/groundcase/blob/main/skills/verification-gaps/SKILL.md) | evidence that exists but doesn't support the requirement (scope, threshold, coverage, margin) |
+| [requirements-audit](https://github.com/udqu/groundcase/blob/main/skills/requirements-audit/SKILL.md) | ambiguity, untestable wording, missing conditions, derivation gaps |
+| [scenario-to-sim](https://github.com/udqu/groundcase/blob/main/skills/scenario-to-sim/SKILL.md) | runnable scenarios and acceptance criteria for unverified requirements |
 
 Skills use the Agent Skills format (`SKILL.md`), and all their facts come from the
-`groundcase` CLI, so they aren't tied to one agent vendor. Findings follow
-[docs/findings.md](docs/findings.md).
+`groundcase` CLI, so they aren't tied to one agent vendor. They live in this repository's
+[`skills/`](https://github.com/udqu/groundcase/tree/main/skills) folder, not in the PyPI package:
+clone the repository (or copy the folder) and link it into your project, for example
+`ln -s /path/to/groundcase/skills .claude/skills`. Findings follow
+[docs/findings.md](https://github.com/udqu/groundcase/blob/main/docs/findings.md).
 
 ### Domain packs
 
-[domains/uas/pack.toml](domains/uas/pack.toml) holds hazard categories, standards references
+[domains/uas/pack.toml](https://github.com/udqu/groundcase/blob/main/domains/uas/pack.toml) holds hazard categories, standards references
 (SORA, ASTM F3269, UL 4600, DO-330) and scenario dimensions for small UAS;
-[domains/ground-robot/pack.toml](domains/ground-robot/pack.toml) does the same for mobile ground
+[domains/ground-robot/pack.toml](https://github.com/udqu/groundcase/blob/main/domains/ground-robot/pack.toml) does the same for mobile ground
 robots (ISO 3691-4, ANSI/RIA R15.08, ISO 13849, IEC 61508). Packs inform
 skills. They don't change how the core computes gaps, and referencing a standard doesn't make
 a case compliant with it.
@@ -212,16 +215,16 @@ version control, ideally with signed commits.
 
 ## Roadmap
 
-- Groundcase as the signal for a coding agent: pinned gate, mutation check, role permissions ([design note](docs/design/agent-loop.md)).
+- Groundcase as the signal for a coding agent: pinned gate, mutation check, role permissions ([design note](https://github.com/udqu/groundcase/blob/main/docs/design/agent-loop.md)).
 - More requirement adapters: ReqIF import (DOORS, Polarion), Doorstop, plain YAML.
 - More test adapters: ctest/gtest and ROS 2 `launch_testing` through JUnit XML.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
 - Automotive domain pack (ISO 26262, ISO 21448, UL 4600) with a small example case.
-- First PyPI release (the workflow is ready; see [docs/releasing.md](docs/releasing.md)).
+- First PyPI release (the workflow is ready; see [docs/releasing.md](https://github.com/udqu/groundcase/blob/main/docs/releasing.md)).
 
 ## Licence
 
-Apache License 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Apache License 2.0: see [LICENSE](https://github.com/udqu/groundcase/blob/main/LICENSE) and [NOTICE](https://github.com/udqu/groundcase/blob/main/NOTICE). Contributions are welcome; see [CONTRIBUTING.md](https://github.com/udqu/groundcase/blob/main/CONTRIBUTING.md).
 
 ## Development
 
