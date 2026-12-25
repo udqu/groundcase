@@ -163,3 +163,15 @@ def test_the_braking_command_never_exceeds_the_payload_limit():
     tr = build(case)
     assert all(s.status == "verified" for s in tr.statuses)
     assert tr.gaps == []
+
+
+def test_the_main_story_holds_on_a_machine_fast_enough_to_make_every_record_in_one_second(
+        tmp_path, monkeypatch):
+    # Evidence IDs have one-second resolution; a fast CI runner once made two campaign
+    # records in the same second, and the older one was taken as the newest.
+    from datetime import datetime, timezone
+    frozen = datetime(2026, 12, 25, 12, 0, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(evidence, "_now", lambda: frozen)
+    test_the_tutorial_main_story_produces_what_the_tutorial_says(tmp_path)
+    ids = [p.stem for p in (tmp_path / "gc-tutorial" / "case" / "evidence").glob("EV-*.json")]
+    assert any(i.endswith("-2") for i in ids)            # the clash really happened
