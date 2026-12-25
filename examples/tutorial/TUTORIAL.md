@@ -49,6 +49,15 @@ Groundcase keeps the chain in files and checks it with a tool:
                        assessment (a frozen snapshot)  ──▶  human decision
 ```
 
+Every link in the chain raises two kinds of question:
+
+- **Mechanical:** does every hazard have a requirement, and every requirement a test? Did it pass,
+  on the current code? The **trace engine** answers these exactly (chapters 3 to 8).
+- **Judgement:** does this test actually show what the requirement says? A reviewer, a person or
+  an AI agent, answers these as **findings** that must cite checkable things (chapters 9 and 12).
+
+An **assessment** freezes both, and a person decides (chapter 10).
+
 Three rules hold it together:
 
 1. **Facts come from tools, judgement from people (and agents).** Whether a requirement is
@@ -104,6 +113,11 @@ The tests pass and nothing collides. Keep an eye on `wet-1.5`.
 ---
 
 ## 2. Create a case
+
+> **Why this matters.** Assurance material (requirements, evidence, reviews, decisions) usually ends up
+> scattered across spreadsheets, wikis and inboxes, and nobody can say which version of the code it
+> refers to. A case keeps all of it in one folder, in git, next to the system it describes. Here you
+> create one and tell it how to run stopbot's tests and simulation.
 
 A **case** is the folder that holds everything Groundcase knows about one system: configuration,
 requirements, evidence, findings, assessments and decisions. It lives *next to* the system, not
@@ -205,6 +219,11 @@ non-existent ID is reported with its line number.
 
 ## 3. The first trace
 
+> **Why this matters.** The cheapest problems to fix are structural: a requirement with no
+> test, a hazard no requirement addresses. In a real project with hundreds of items they are easy to
+> miss by eye. The trace finds them in a second, without running anything, so it is the first thing
+> to run on any case.
+
 ```bash
 groundcase trace
 ```
@@ -213,6 +232,7 @@ groundcase trace
 # Traceability report: stopbot
 
 - System commit: `d0ed82ed50`
+- Requirements fingerprint: `58ce05b98403`
 - Evidence used: none
 - 6 requirements, 3 hazards, 3/6 tests linked to a requirement
 - Status: ⬜ unverified 5, 📝 manual 1
@@ -242,6 +262,10 @@ groundcase trace
 
 How to read it:
 
+- **The header** says what was traced: the stopbot **commit** (your hash differs, since every
+  git commit gets its own) and the requirements **fingerprint**, a hash of the requirement files.
+  Both are recorded with every piece of evidence, so Groundcase can tell later whether the code or
+  the requirements changed since.
 - **Status** per requirement: ✅ verified, 🟡 weak, 🟠 partial, ❌ failing, ⬜ unverified,
   📝 manual. Each is defined in the glossary; you will meet all of them.
 - **Methods**: the state of each verification method (`T` test, `S` simulation, `I` inspection):
@@ -272,6 +296,10 @@ as JSON. It is what agent skills use, and handy for you too.
 ---
 
 ## 4. Link a test
+
+> **Why this matters.** A passing test says nothing about a requirement unless it is linked to it.
+> The link lives in the test itself, next to the code it checks, so it moves with the code instead of
+> rotting in a separate spreadsheet. Here you write and link a test for SR-3, which the trace said had none.
 
 Tests claim the requirements they verify with a marker. Open
 `../stopbot/tests/test_controller.py`; you will see, for example:
@@ -308,6 +336,11 @@ groundcase trace
 ---
 
 ## 5. Gather evidence
+
+> **Why this matters.** "The tests passed" is only worth something if you can say which code
+> they ran on. Groundcase runs the tests and the simulation itself and records each run as evidence:
+> the commit, the results, and hashes of the raw outputs. Here the evidence shows something the
+> passing tests never did: on a wet floor, stopbot stops much closer than SR-1 allows.
 
 ```bash
 groundcase verify
@@ -359,6 +392,10 @@ deliver 3 m/s² of braking. A wet floor (friction 0.15) gives only 1.47 m/s².
 
 ## 6. Fix the failure, and watch evidence go stale
 
+> **Why this matters.** In real projects, last month's results get
+> quoted as if they still applied. A fix only counts once there is fresh evidence for the fixed code.
+> Here you fix the bug, watch the old evidence stop counting the moment the code changes, and re-run.
+
 Change the assumption to the worst floor the robot operates on. In
 `../stopbot/stopbot/controller.py`:
 
@@ -403,6 +440,10 @@ stops 0.46 m short.
 ---
 
 ## 7. Close the unmitigated hazard
+
+> **Why this matters.** A hazard with no requirement addressing it has nothing in
+> the evidence arguing that it is handled. The trace flagged HZ-3 in chapter 3. Here you write the
+> missing requirement, and Groundcase checks it against simulation results you already have.
 
 HZ-3 is a person stepping out from behind a shelf. The campaign already has scenarios for it
 (`popup-dry`, `popup-wet`: a person appears 0.8 m ahead of the robot at 1.5 m/s). Add a
@@ -451,6 +492,11 @@ where a reviewer might ask for a lower speed near shelves.
 
 ## 8. The safety-case view
 
+> **Why this matters.** Reviewers and certifiers don't read trace tables; they want the
+> argument: these are the hazards, this is how each is handled, this is the evidence. The safety-case
+> view draws that argument from the same data as the trace, so the picture can't disagree with the
+> facts.
+
 ```bash
 groundcase safety-case --out safety-case.md
 ```
@@ -467,21 +513,43 @@ Open `safety-case.md` in an editor with a Markdown preview (or push it to GitHub
 
 ## 9. Findings: what the engine cannot see
 
-The trace engine is deliberately mechanical. It knows that SR-2's test passed; it cannot know
-whether that test actually checks what SR-2 says. Look at the test linked to SR-2:
+> **Why this matters.** Some questions a tool can answer exactly: does a test exist, did it pass,
+> on the current code? Others need a reviewer: does this test actually show what the requirement
+> says? The trace engine answers only the first kind. A **finding** records the second kind, a
+> reviewer's judgement (yours or an agent's), in a form that can be checked: it must cite real
+> files, lines, tests or evidence, and `groundcase findings validate` rejects any citation that
+> doesn't resolve. Findings don't change statuses; they sit beside them, like a code review next to
+> CI results.
+
+Here is one the engine can't see: SR-2 is ✅ verified, but its test doesn't check
+what SR-2 requires. You will record that in five steps.
+
+**Step 1: look at the test linked to SR-2.**
 
 ```bash
 grep -n "def test_a_silent_sensor" -A 7 ../stopbot/tests/test_controller.py
 ```
 
+```
+25:def test_a_silent_sensor_is_detected_as_a_fault():
+26-    ctl = BrakeController()
+27-    t = 0.0
+28-    while not ctl.step(None, 1.0, 0.01).fault:
+29-        t += 0.01
+30-        assert t < 1.0
+31-    assert t <= SENSOR_TIMEOUT + 0.02
+```
+
 It checks that a silent sensor raises the **fault flag** within 0.2 s. SR-2 requires the robot to
 **stop** without hitting anything. The test never checks the stop (the campaign does, which is why
-SR-2 is still verified). That gap between claim and evidence is a **finding**.
+SR-2 is still verified). That gap between what is claimed and what is shown is a **finding**.
 
-Findings are JSON. Create `findings/my-review.json`; use the line number `grep` showed for the
-`while not ctl.step(...)` line (28 in an unmodified copy):
+**Step 2: write the finding.** Findings are JSON files in the case's `findings/` folder. This
+command creates the folder and the file (paste it whole):
 
-```json
+```bash
+mkdir -p findings
+cat > findings/my-review.json <<'EOF'
 {
   "schema": "groundcase/findings/v1",
   "produced_by": {"skill": "manual-review", "skill_version": "1", "model": "human"},
@@ -503,7 +571,23 @@ Findings are JSON. Create `findings/my-review.json`; use the line number `grep` 
     }
   ]
 }
+EOF
 ```
+
+**Step 3: read what the finding points at.** The `evidence` list is what makes it checkable:
+
+- `"ref": "tests/test_controller.py:28"` points at **line 28** of the test file, the `while` line
+  in step 1's output. Paths are relative to the system (stopbot).
+- `"quote"` is the text that must appear on that line. It pins the citation to the code, not just
+  to a line number (step 4 shows why).
+- `{"type": "item", "ref": "SR-2"}` points at the requirement.
+
+You don't need to change anything: line 28 is right for an unmodified copy. (If you edited the
+test file, use the line number step 1 printed for the `while` line.) The other fields: `claim` is
+one statement that could be proven wrong; `challenge` records your attempt to prove it wrong
+before keeping it.
+
+**Step 4: validate it.**
 
 ```bash
 groundcase findings validate findings/my-review.json
@@ -515,10 +599,10 @@ OK: 1 finding(s), every citation resolves
 
 The validator checked that SR-2 exists, that the file exists, that line 28 exists, and that the
 **quote** actually appears on it. Every finding must cite at least one file, test, evidence record
-or gap; one citing only requirement IDs is rejected as an opinion. The `challenge` field records
-the attempt to prove the finding wrong before keeping it.
+or gap; one citing only requirement IDs is rejected as an opinion.
 
-Now see why the quote matters. Add a line at the top of the test file and validate again:
+**Step 5: see why the quote matters.** Add a line at the top of the test file, which shifts
+every line down by one, and validate again:
 
 ```bash
 sed -i '1i # a comment that shifts every line' ../stopbot/tests/test_controller.py
@@ -536,22 +620,27 @@ Without the quote, the citation would silently point at the wrong line. Undo the
 (cd ../stopbot && git checkout tests/test_controller.py)
 ```
 
-**Citing files outside the system.** Findings can cite only the system and the case, unless you
-add more roots. To cite the ground-robot **domain pack** (its hazard categories and standards):
+**Optional: citing files outside the system.** Findings can cite only files in the system and the
+case, unless you add more places to look. To let them cite the ground-robot **domain pack** (its
+hazard categories and standards), add this at the end of `groundcase.toml`:
 
 ```toml
-# in groundcase.toml
 [citations]
-extra_roots = ["/path/to/groundcase"]      # your $GROUNDCASE
+extra_roots = ["/workspace/groundcase"]      # where Groundcase is ($GROUNDCASE)
 ```
 
-after which `{"type": "file", "ref": "domains/ground-robot/pack.toml", "quote": "appearing suddenly"}`
+After that, a citation such as `{"type": "file", "ref": "domains/ground-robot/pack.toml", "quote": "appearing suddenly"}`
 resolves. Set `domain = "ground-robot"` at the top of `groundcase.toml` so skills know which pack
 applies.
 
 ---
 
 ## 10. Assess, check, decide
+
+> **Why this matters.** A decision ("stopbot may run in the warehouse") must say exactly
+> what it was based on, or nobody can tell later whether it still holds. An assessment freezes that
+> basis: commit, requirements, evidence by hash, gaps, findings and assumptions. A person then records
+> a decision against it, and Groundcase makes sure only a person can.
 
 An **assessment** freezes everything a reviewer needs into one record:
 
@@ -605,13 +694,28 @@ groundcase check
 1 integrity problem(s)
 ```
 
-Undo it with the reverse `sed` (`s/ (edited)//`). Be clear about what this is: a **guardrail**,
+Undo the edit (this removes the " (edited)" text again) and check once more:
+
+```bash
+sed -i 's/ (edited)//' assessments/AS-*.json
+groundcase check
+```
+
+```
+integrity OK
+```
+
+Be clear about what this is: a **guardrail**,
 not a security boundary. Someone determined can fake a terminal or rewrite the files; the real
 control is reviewing `decisions/` in version control, ideally with signed commits.
 
 ---
 
 ## 11. Breaking things on purpose
+
+> **Why this matters.** Every gap type turns up in a real project sooner or later: a
+> typo in a link, a deleted test, a hand-edited result file. Triggering each one on purpose teaches
+> you to recognise it and shows that the trace catches it. Try two or three; the rest are reference.
 
 Each exercise below is a small edit that triggers one gap. Make the edit, run
 `groundcase trace`, read the message, then undo the edit. (Requirement edits are in
@@ -626,7 +730,7 @@ Each exercise below is a small edit that triggers one gap. Make the edit, run
 | 5 | Add a second relation to SS-1: `- TYPE: Parent` / `VALUE: HZ-1` (no role) | `WRONG_RELATION` | A hazard is mitigated (`ROLE: Mitigates`), not derived from. |
 | 6 | In SR-3, add `ACCEPTANCE: >>>` / `stopbot / * / decel_cmd_max <= 3.0` / `<<<` after its statement | `METHOD_UNDECLARED` | Criteria given, but `VERIFICATION` doesn't list Simulation. |
 | 7 | Instead, change SR-3 to `VERIFICATION: Test, Simulation` | `NO_ACCEPTANCE_CRITERIA` | Claims simulation, but states nothing measurable. |
-| 8 | In SR-1, change `wet-*` to `icy-*` | `BAD_CRITERION` | A criterion matching no rows is an error, never a pass. |
+| 8 | In SR-1's `ACCEPTANCE` (in `requirements/stopbot.sdoc`), change `wet-*` to `icy-*` | `BAD_CRITERION` | A criterion matching no rows is an error, never a pass. |
 | 9 | Delete SS-2's `IMPLEMENTED_IN` block | `NO_IMPLEMENTATION_LINK` (info) | Without it, any source change makes SS-2's evidence stale. |
 | 10 | Edit a comment in `controller.py`, then `groundcase verify` **without committing** | `UNCOMMITTED_EVIDENCE` (and 🟡) | The pass belongs to code that isn't in any commit, so nobody can reproduce it. Undo with `git checkout`, then `verify` again. |
 | 11 | `python -m stopbot.campaign --out /tmp/manual` in `../stopbot`, then `groundcase campaign import stopbot /tmp/manual/campaign.json --note "run by hand"` | `UNTRUSTED_PROVENANCE` | Results produced outside Groundcase: the producing commit is unknown. Run `groundcase campaign run stopbot` to supersede them. |
@@ -641,11 +745,12 @@ You have now seen every gap code Groundcase has.
 
 ## 12. Agent skills
 
-Skills are instructions for an AI agent (Claude Code here) to do the judgement work: review
-requirements, compare tests with requirements, propose scenarios. They take all their facts from
-the `groundcase` CLI, and their findings go through the same validator as yours.
+> **Why this matters.** Judgement work (reviewing requirements, checking that tests show what they
+> claim) is slow, and an AI agent can do a useful first pass. The risk is an agent that sounds sure
+> and makes things up. Skills make the agent take every fact from Groundcase, and its findings go
+> through the same validator as yours, so an invented citation is rejected.
 
-Make the skills available in your tutorial folder and start Claude Code there:
+Skills are instructions for an AI agent (Claude Code here). Make the skills available in your tutorial folder and start Claude Code there:
 
 ```bash
 mkdir -p ~/gc-tutorial/.claude && ln -s $GROUNDCASE/skills ~/gc-tutorial/.claude/skills
@@ -661,16 +766,102 @@ Then ask, for example:
 - *"Propose simulation scenarios for SR-4."* → **scenario-to-sim**: runnable scenarios and
   acceptance criteria, within what the simulator can express.
 
-Each writes a findings file; run `groundcase findings validate` on it, and include it in an
-assessment with `groundcase assess --findings ...`. A skill never edits requirements or records
-decisions.
+The first two write a findings file (run `groundcase findings validate` on it, and include it
+in an assessment with `groundcase assess --findings ...`); scenario-to-sim writes a proposal to
+`proposals/` for you to apply or not. A skill never edits requirements or records decisions. Type
+`/exit` to leave Claude Code.
+
+**What to expect.** An agent's wording varies from run to run, but on stopbot the three skills
+tend to converge on the same weak spot from different sides:
+
+- verification-gaps: SR-4 passes on a wet floor by only about 4 cm, and the margin depends on a
+  friction value nobody confirmed. It also notices that nothing in the code enforces SR-5.
+- requirements-audit: SR-4 cannot be met as written. Stopping from 1.5 m/s on a wet floor takes
+  0.77 m, plus 0.15 m for the 0.1 s reaction the controller allows: more than the 0.8 m promised.
+  It passes only because the simulator applies brake commands instantly.
+- scenario-to-sim: the simulator cannot model that delay, and should.
+
+That is the lesson of this chapter: **✅ verified means the evidence chain is complete and
+current, not that the evidence is realistic.** The engine guarantees the first; judgement,
+recorded as findings, is how you get at the second.
+
+**Optional: make the hidden assumption visible.** Give the simulator the 0.1 s reaction delay,
+commit, and re-run the campaign:
+
+```bash
+cd ~/gc-tutorial/stopbot
+git apply <<'PATCH'
+diff --git a/stopbot/sim.py b/stopbot/sim.py
+index 413ea38..2c5f23e 100644
+--- a/stopbot/sim.py
++++ b/stopbot/sim.py
+@@ -7,6 +7,7 @@ Deterministic for a given seed.
+ from __future__ import annotations
+ 
+ import random
++from collections import deque
+ from dataclasses import dataclass, field
+ 
+ from .controller import BrakeController
+@@ -24,6 +25,7 @@ class Scenario:
+     noise: float = 0.02                   # range sensor noise, 1 sigma, m
+     dropout_at: float | None = None       # sensor dies when the obstacle is this close, m
+     popup_at: float | None = None         # obstacle invisible until this close, m
++    latency: float = 0.1                  # s from command to braking (SS-2 allows 0.1 s)
+     dt: float = 0.01
+     duration: float = 10.0
+ 
+@@ -45,6 +47,7 @@ def run(sc: Scenario, seed: int = 0) -> Result:
+     max_cmd, t = 0.0, 0.0
+     trace = []
+     sensor_dead = False
++    pending = deque([0.0] * round(sc.latency / sc.dt))   # commands still in flight
+     while t < sc.duration:
+         gap = sc.obstacle_at - x
+         if gap <= 0:
+@@ -60,7 +63,8 @@ def run(sc: Scenario, seed: int = 0) -> Result:
+             reading = gap + rng.gauss(0.0, sc.noise)
+         cmd = ctl.step(reading, v, sc.dt)
+         max_cmd = max(max_cmd, cmd.decel)
+-        a = min(cmd.decel, floor_decel)                  # the floor caps real braking
++        pending.append(cmd.decel)
++        a = min(pending.popleft(), floor_decel)          # late, and capped by the floor
+         v = max(v - a * sc.dt, 0.0)
+         x += v * sc.dt
+         t += sc.dt
+PATCH
+git commit -qam "Model the 0.1 s reaction delay in the simulator"
+cd ../case
+groundcase campaign run stopbot
+groundcase trace
+```
+
+```
+- Status: ✅ verified 5, ❌ failing 1, 📝 manual 1
+...
+| ❌ | SR-4 | System | ⚠ | S:fail |  | 0/1 | Do not hit a person who steps out |
+...
+- **high** `FAILING:SR-4`: 'stopbot / popup-* / collisions == 0': 1/2 rows fail collisions == 0 (popup-wet: 1)
+```
+
+The same requirement, the same controller; only the model got more honest, and SR-4 fails.
+Fixing it is a requirements decision (a longer pop-up distance, or a lower speed near shelves),
+not a code change. Undo with `(cd ../stopbot && git revert --no-edit HEAD)` and re-run the campaign.
 
 ---
 
 ## 13. Beyond the tutorial
 
-- **CI gate.** `groundcase trace --fail-on high` exits 1 if any gap is at least that severe.
-  On the finished tutorial case, `--fail-on high` passes and `--fail-on info` fails (SR-5).
+- **CI gate.** `groundcase trace --fail-on high` prints the same report, but its **exit code**
+  (the number CI looks at: 0 passes, anything else fails) is 1 if any gap is at least that severe:
+
+  ```bash
+  groundcase trace --fail-on high > /dev/null; echo "exit code: $?"     # exit code: 0
+  groundcase trace --fail-on info > /dev/null; echo "exit code: $?"     # exit code: 1 (SR-5)
+  ```
+
+  In GitHub Actions, the Groundcase action does this for you and puts the report on the run's
+  page (see the README).
 - **Machine-readable output.** `groundcase trace --json` gives the full graph for dashboards or
   your own checks.
 - **StrictDoc's own tools** still work on the requirements:
