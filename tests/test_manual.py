@@ -166,3 +166,13 @@ def test_inspections_cannot_be_recorded_without_a_terminal(mini, tmp_path):
     assert r.returncode == 2
     assert "interactive terminal" in r.stderr
     assert not list(mini.evidence_dir.glob("EV-*inspection*")) if mini.evidence_dir.exists() else True
+
+
+def test_records_made_within_one_second_keep_their_order(mini, tmp_path):
+    report = tmp_path / "r.md"
+    report.write_text("x\n")
+    first = evidence.record_manual(mini, "REQ-2", STATEMENT, "Inspection", "fail", [report], "s", "n", "r")
+    second = evidence.record_manual(mini, "REQ-2", STATEMENT, "Inspection", "pass", [report], "s", "n", "r")
+    assert first.stem[:20] == second.stem[:20]          # same second, so the ID gets a suffix
+    newest = evidence.latest_manual(evidence.load_all(mini))[("REQ-2", "Inspection")]
+    assert newest["id"] == second.stem

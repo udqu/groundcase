@@ -31,6 +31,12 @@ def _now() -> datetime:
     return datetime.now(timezone.utc).replace(microsecond=0)
 
 
+def _created() -> str:
+    """Creation time with microseconds: records made within one second (IDs share the second)
+    must still sort in the order they were made."""
+    return datetime.now(timezone.utc).isoformat()
+
+
 def _sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -101,7 +107,7 @@ def run_tests(case: Case, extra_args: list[str] | None = None) -> Path:
     results = pytest_links.parse_junit(junit, case.system_root)
     rec = {
         "schema": SCHEMA, "id": eid, "kind": "test-run", "campaign": None,
-        "created": _now().isoformat(), "provenance": "executed", "system": state,
+        "created": _created(), "provenance": "executed", "system": state,
         "command": shlex.join(cmd), "exit_code": r.returncode,
         "duration_s": round(time.time() - t0, 1), "environment": _environment(),
         "requirements_fingerprint": strictdoc.fingerprint(case.requirement_paths),
@@ -129,7 +135,7 @@ def run_campaign(case: Case, name: str) -> Path:
         raise RuntimeError(f"campaign {name!r} failed (exit {r.returncode}); see {raw / 'output.txt'}")
     rec = {
         "schema": SCHEMA, "id": eid, "kind": "campaign", "campaign": name,
-        "created": _now().isoformat(), "provenance": "executed", "system": state,
+        "created": _created(), "provenance": "executed", "system": state,
         "command": shlex.join(cmd), "exit_code": r.returncode,
         "duration_s": round(time.time() - t0, 1), "environment": _environment(),
         "requirements_fingerprint": strictdoc.fingerprint(case.requirement_paths),
@@ -158,7 +164,7 @@ def import_campaign(case: Case, name: str, file: Path, note: str | None = None) 
              "head_at_import": state["commit"]}
     rec = {
         "schema": SCHEMA, "id": eid, "kind": "campaign", "campaign": name,
-        "created": _now().isoformat(), "provenance": "imported", "system": state,
+        "created": _created(), "provenance": "imported", "system": state,
         "produced_at": produced.isoformat(), "imported_from": str(file), "note": note,
         "command": None, "exit_code": None, "duration_s": None, "environment": _environment(),
         "requirements_fingerprint": strictdoc.fingerprint(case.requirement_paths),
@@ -172,7 +178,7 @@ def load_all(case: Case) -> list[dict]:
     if not case.evidence_dir.is_dir():
         return []
     recs = [json.loads(p.read_text()) for p in sorted(case.evidence_dir.glob("EV-*.json"))]
-    return sorted(recs, key=lambda r: r["created"])
+    return sorted(recs, key=lambda r: datetime.fromisoformat(r["created"]))   # by time, not by file name
 
 
 def latest(records: list[dict]) -> tuple[dict | None, dict[str, dict]]:
@@ -241,7 +247,7 @@ def record_manual(case: Case, uid: str, statement: str, method: str, outcome: st
         copies.append(dest)
     rec = {
         "schema": SCHEMA, "id": eid, "kind": "manual", "campaign": None,
-        "created": _now().isoformat(), "provenance": "recorded", "system": _system_state(case),
+        "created": _created(), "provenance": "recorded", "system": _system_state(case),
         "command": None, "exit_code": None, "duration_s": None, "environment": _environment(),
         "requirements_fingerprint": strictdoc.fingerprint(case.requirement_paths),
         "raw": [{"path": _rel(case, c), "sha256": _sha256(c)} for c in copies],
