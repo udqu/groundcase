@@ -209,6 +209,7 @@ version control, ideally with signed commits.
 
 ## Roadmap
 
+- Groundcase as the signal for a coding agent: pinned gate, mutation check, role permissions ([design note](docs/design/agent-loop.md)).
 - More requirement adapters: ReqIF import (DOORS, Polarion), Doorstop, plain YAML.
 - More test adapters: ctest/gtest and ROS 2 `launch_testing` through JUnit XML.
 - Skills: `safety-review`, `release-readiness` (an evidence summary, never a go/no-go).
