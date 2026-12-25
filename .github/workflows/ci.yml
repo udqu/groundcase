@@ -18,9 +18,8 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python: ["3.11", "3.12", "3.13"]
-        include:
-          - os: macos-latest
-            python: "3.12"
+        # macOS runs weekly in macos.yml: GitHub's Mac runners are often unavailable,
+        # and a cancelled job would mark every push as failing.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
